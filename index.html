@@ -116,6 +116,10 @@ img.pic{width:1.1em;height:1.1em;object-fit:cover;border-radius:50%;vertical-ali
 .mbox .mt{font-size:22px}
 .mbox label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--soft);font-weight:700}
 .mbox input{font:inherit;font-size:22px;color:var(--ink);border:2px solid var(--line);border-radius:14px;padding:8px 12px;font-weight:700}
+.cview{position:relative;width:min(78vw,300px);aspect-ratio:1;margin:0 auto;overflow:hidden;border-radius:18px;background:#222;touch-action:none}
+.cview img{position:absolute;left:0;top:0;transform-origin:0 0;max-width:none;user-select:none;-webkit-user-drag:none;pointer-events:none}
+.cring{position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 999px rgba(0,0,0,.55);border:3px solid #fff;pointer-events:none}
+.zrow{align-items:center}.zrow span{flex:2;text-align:center;font-size:13px;color:var(--soft)}.zrow button{flex:0 0 56px;font-size:28px}
 .mw{color:#c2410c;font-size:14px;min-height:20px;margin:0}
 .mrow{display:flex;gap:10px}.mrow button{flex:1;border-radius:16px;min-height:50px;font-weight:800;font-size:18px;background:var(--sky2)}.mrow .pri{background:var(--grass);color:#fff}
 .sgrp{position:relative;display:flex;align-items:center;gap:10px;background:var(--card);border-radius:20px;padding:10px 14px;box-shadow:0 4px 0 var(--line);min-height:64px;text-align:start;width:100%}
@@ -208,7 +212,7 @@ const G=[[0,1,2,3],[4,5,6,7],[8,9,10],[11,12,13],[14,15,16,17],[18,19,20],[21,22
 const STK=['🦄','🐬','🦋','🐧','🦒','🐼','🐙','🦖','🐳','🦊'];
 const COL=['#ffd36b','#a8e6a1','#ffb3c1','#b9d7ff','#ffc58a','#d7c2ff','#9fe3df','#ffe08a','#c8ef9b','#ffb8a8'];
 const PRAISE=['好棒！','答對了！','你好厲害！','哇，找到了！','太棒了！'];
-const KEY='zhuyin-kid-v1',VER='12/20 03:15';
+const KEY='zhuyin-kid-v1',VER='12/20 03:25';
 let P={st:Array(G.length).fill(0)};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.st))P.st=G.map((_,i)=>s.st[i]|0)}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}};
@@ -513,6 +517,37 @@ let DL=null;try{if(window.claude&&window.claude.use)window.claude.use('downloads
 const b64=bl=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]||'');r.onerror=rej;r.readAsDataURL(bl)});
 const recBlob=async k=>(await fetch(REC.get(k))).blob();
 function shrinkImg(f){return new Promise((res,rej)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{try{const m=480,sc=Math.min(1,m/Math.max(im.naturalWidth,im.naturalHeight)),w=Math.max(1,Math.round(im.naturalWidth*sc)),h=Math.max(1,Math.round(im.naturalHeight*sc)),c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);URL.revokeObjectURL(u);c.toBlob(b=>b?res(b):rej(new Error('blob')),'image/jpeg',.85)}catch(e){rej(e)}};im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('img'))};im.src=u})}
+/* 換圖前先對好圓框：單指拖、兩指縮放（或按 − ＋），按確定才存圓框裡那一塊 */
+function cropImg(f){return new Promise((res,rej)=>{const u=URL.createObjectURL(f),im=new Image();
+  im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('img'))};
+  im.onload=()=>{
+    const o=document.createElement('div');o.className='modal crop';
+    o.innerHTML=`<div class="mbox"><b class="mt">把臉對進圓圈裡</b><div class="cview"><img alt=""><div class="cring"></div></div>
+    <div class="mrow zrow"><button data-z="-1" aria-label="縮小">−</button><span>拖動移位置，兩指縮放</span><button data-z="1" aria-label="放大">＋</button></div>
+    <div class="mrow"><button data-c="0">取消</button><button data-c="1" class="pri">確定</button></div></div>`;
+    document.body.appendChild(o);
+    const view=o.querySelector('.cview'),img=o.querySelector('.cview img');img.src=u;
+    const V=view.clientWidth||280,w=im.naturalWidth,h=im.naturalHeight,s0=Math.max(V/w,V/h);
+    let s=s0,tx=(V-w*s)/2,ty=(V-h*s)/2;
+    const clamp=()=>{s=Math.min(Math.max(s,s0),s0*6);tx=Math.min(0,Math.max(V-w*s,tx));ty=Math.min(0,Math.max(V-h*s,ty))};
+    const draw=()=>{clamp();img.style.transform=`translate(${tx}px,${ty}px) scale(${s})`};
+    const zoomAt=(ns,mx,my)=>{const old=s;s=Math.min(Math.max(ns,s0),s0*6);tx=mx-(mx-tx)*(s/old);ty=my-(my-ty)*(s/old);draw()};
+    draw();
+    const P=new Map();let last=null;
+    const pos=e=>{const r=view.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]};
+    view.addEventListener('pointerdown',e=>{view.setPointerCapture(e.pointerId);P.set(e.pointerId,pos(e));last=null});
+    view.addEventListener('pointermove',e=>{if(!P.has(e.pointerId))return;const prev=P.get(e.pointerId),cur=pos(e);P.set(e.pointerId,cur);
+      if(P.size===1){tx+=cur[0]-prev[0];ty+=cur[1]-prev[1];draw()}
+      else if(P.size>=2){const [a,b]=[...P.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),m=[(a[0]+b[0])/2,(a[1]+b[1])/2];if(last){zoomAt(s*d/last.d,m[0],m[1]);tx+=m[0]-last.m[0];ty+=m[1]-last.m[1];draw()}last={d,m}}});
+    const up=e=>{P.delete(e.pointerId);last=null};view.addEventListener('pointerup',up);view.addEventListener('pointercancel',up);
+    view.addEventListener('wheel',e=>{e.preventDefault();const p=pos(e);zoomAt(s*(e.deltaY<0?1.1:.9),p[0],p[1])},{passive:false});
+    o.addEventListener('click',e=>{const z=e.target.closest('[data-z]'),c=e.target.closest('[data-c]');
+      if(z){zoomAt(s*(z.dataset.z==='1'?1.2:1/1.2),V/2,V/2);return}
+      if(!c)return;e.stopPropagation();
+      if(c.dataset.c==='0'){o.remove();URL.revokeObjectURL(u);res(null);return}
+      try{const out=480,cv=document.createElement('canvas');cv.width=out;cv.height=out;const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,out,out);
+        g.drawImage(im,-tx/s,-ty/s,V/s,V/s,0,0,out,out);o.remove();URL.revokeObjectURL(u);cv.toBlob(b=>b?res(b):rej(new Error('blob')),'image/jpeg',.88)}catch(err){o.remove();URL.revokeObjectURL(u);rej(err)}});
+  };im.src=u})}
 async function exportAll(){
   const keys=[...REC.keys()].filter(okKey);
   if(!keys.length){setMsg('bad','還沒有錄音可以匯出。');return}
@@ -548,7 +583,7 @@ document.addEventListener('change',async e=>{
   const inp=e.target;if(!inp||inp.type!=='file')return;
   if(inp.dataset.pack){importPack(inp.files&&inp.files[0]);inp.value='';return}
   if(inp.dataset.img!==undefined){const ik=inp.dataset.img,pk=parseKey(ik),k=pk?pk.k:0,f=inp.files&&inp.files[0];if(!pk)return;inp.value='';if(!f)return;setMsg('ok','處理照片中…');
-    try{const bl=await shrinkImg(f);putRec(ik,bl);setMsg('ok','「'+D[k][0]+'」換成你的照片了。不喜歡按「原圖」換回來。')}catch(err){setMsg('bad','這張照片讀不了，換一張試試。')}return}
+    try{const bl=await cropImg(f);if(!bl){setMsg('ok','沒有換照片。');return}putRec(ik,bl);setMsg('ok','「'+D[k][0]+'」換成你的照片了。不喜歡按「原圖」換回來。')}catch(err){setMsg('bad','這張照片讀不了，換一張試試。')}return}
   if(!inp.dataset.k)return;
   const key=inp.dataset.k,f=inp.files&&inp.files[0];
   if(!f){setMsg('bad','沒有選到檔案，再按一次「檔案」試試。');return}
