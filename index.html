@@ -147,14 +147,14 @@ img.pic{width:1.1em;height:1.1em;object-fit:cover;border-radius:50%;vertical-ali
 .zy{display:block;font-size:24px;font-weight:700;color:var(--soft);letter-spacing:1px;margin-top:2px}
 .zy i{display:inline-block;width:.6em}
 .zy em{font-style:normal;color:#e53920;font-size:1.25em;font-weight:900}
-.wz{display:flex;justify-content:center;align-items:center;gap:calc(var(--fs)*.18);margin-top:4px;color:var(--soft);font-weight:700;max-width:100%}
+.wz{display:flex;justify-content:center;align-items:center;gap:calc(var(--fs)*.3);margin-top:6px;color:var(--soft);font-weight:700;max-width:100%}
 .zc{display:inline-flex;align-items:center;gap:2px}
 .zh{font-size:var(--fs);line-height:1}
-.zv{display:inline-flex;flex-direction:column;align-items:center;font-size:max(13px,calc(var(--fs)*.4));line-height:1.02;min-width:1.1em;padding-right:.45em}
+.zv{display:inline-flex;flex-direction:column;align-items:center;font-size:max(14px,calc(var(--fs)*.5));line-height:1;min-width:1.1em;padding-right:.4em}
 .zv b{position:relative;font-weight:700}
-.zv s{position:absolute;left:100%;top:-.2em;text-decoration:none;font-size:.95em}
+.zv s{position:absolute;left:96%;top:-.15em;text-decoration:none;font-size:.9em}
 .zv .zn{line-height:.6}
-.zv em{font-style:normal;color:#e53920;font-size:1.3em;font-weight:900}
+.zv em{font-style:normal;color:#e53920;font-size:1.2em;font-weight:900;line-height:1}
 .prow .thumb{font-size:40px;line-height:1}
 label.pb{position:relative;display:grid;place-items:center;overflow:hidden;cursor:pointer}
 label.pb input{position:absolute;inset:0;opacity:0;width:100%;height:100%;font-size:16px}
@@ -227,7 +227,7 @@ const G=[[0,1,2,3],[4,5,6,7],[8,9,10],[11,12,13],[14,15,16,17],[18,19,20],[21,22
 const STK=['🦄','🐬','🦋','🐧','🦒','🐼','🐙','🦖','🐳','🦊'];
 const COL=['#ffd36b','#a8e6a1','#ffb3c1','#b9d7ff','#ffc58a','#d7c2ff','#9fe3df','#ffe08a','#c8ef9b','#ffb8a8'];
 const PRAISE=['好棒！','答對了！','你好厲害！','哇，找到了！','太棒了！'];
-const KEY='zhuyin-kid-v1',VER='12/20 03:55';
+const KEY='zhuyin-kid-v1',VER='12/20 04:00';
 let P={st:Array(G.length).fill(0)};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.st))P.st=G.map((_,i)=>s.st[i]|0)}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}};
@@ -380,7 +380,7 @@ function zcol(sym,syl){let neu=false,tone='';const cs=[];for(const c of syl){if(
   return `<span class="zv">${neu?'<span class="zn">˙</span>':''}${cs.map((c,i)=>{const t=c===sym?`<em>${c}</em>`:c;return `<b>${t}${i===cs.length-1&&tone?`<s>${tone}</s>`:''}</b>`}).join('')}</span>`}
 function wz(k){const w=D[k][2]||'',z=(ZY[D[k][0]]||'').trim(),ch=[...w].filter(c=>!/\s/.test(c)),sy=z?z.split(/\s+/):[];
   if(!ch.length||ch.length!==sy.length)return `<span class="word">${w}</span>${zy(k)}`;
-  const n=ch.length,fs=n<=2?46:n===3?40:n===4?33:27;
+  const n=ch.length,fs=n<=2?46:n===3?40:n===4?34:30;
   return `<span class="wz" style="--fs:${fs}px" aria-label="${w}">${ch.map((c,i)=>`<span class="zc"><span class="zh">${c}</span>${zcol(D[k][0],sy[i])}</span>`).join('')}</span>`}
 const zyS=(sym,z)=>`<span class="zy">${[...(z||'')].map(c=>c===' '?'<i></i>':c===sym?`<em>${c}</em>`:c).join('')}</span>`,zy=k=>zyS(D[k][0],ZY[D[k][0]]);
 const imgTag=key=>`<img class="pic" src="${REC.get(key)}" alt="">`;
