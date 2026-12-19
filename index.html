@@ -108,6 +108,9 @@ h1{font-size:40px;line-height:1.05;margin:6px 0 2px;text-align:center;letter-spa
 .pb.rec{background:#ffe1d9;color:#d2401f}
 .pb.recing{background:#ff5a3c;color:#fff;animation:talk .8s ease-in-out infinite}
 .pb:disabled{opacity:.3}
+img.pic{width:1.1em;height:1.1em;object-fit:cover;border-radius:.22em;vertical-align:middle;display:inline-block}
+.prow.imgrow{background:#fff7dc}
+.prow .thumb{font-size:40px;line-height:1}
 label.pb{position:relative;display:grid;place-items:center;overflow:hidden;cursor:pointer}
 label.pb input{position:absolute;inset:0;opacity:0;width:100%;height:100%;font-size:16px}
 .tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 10px;flex:none}
@@ -157,15 +160,15 @@ label.pb input{position:absolute;inset:0;opacity:0;width:100%;height:100%;font-s
 /* 符號、念的字（只用來發音）、例詞、圖 */
 const D=[
 ['ㄅ','玻','爸爸','👨'],['ㄆ','坡','蘋果','🍎'],['ㄇ','摸','貓咪','🐱'],['ㄈ','佛','飛機','✈️'],
-['ㄉ','得','雞蛋','🥚'],['ㄊ','特','兔子','🐰'],['ㄋ','訥','牛奶','🥛'],['ㄌ','勒','老虎','🐯'],
+['ㄉ','得','大象','🐘'],['ㄊ','特','兔子','🐰'],['ㄋ','訥','牛奶','🥛'],['ㄌ','勒','老虎','🐯'],
 ['ㄍ','哥','狗狗','🐶'],['ㄎ','科','褲子','👖'],['ㄏ','喝','花朵','🌸'],
-['ㄐ','基','小雞','🐥'],['ㄑ','欺','汽車','🚗'],['ㄒ','希','西瓜','🍉'],
+['ㄐ','基','雞','🐔'],['ㄑ','欺','汽車','🚗'],['ㄒ','希','西瓜','🍉'],
 ['ㄓ','知','豬','🐷'],['ㄔ','吃','船','⛵'],['ㄕ','詩','獅子','🦁'],['ㄖ','日','肉','🍖'],
-['ㄗ','資','嘴巴','👄'],['ㄘ','疵','草莓','🍓'],['ㄙ','思','雨傘','☂️'],
+['ㄗ','資','嘴巴','👄'],['ㄘ','疵','草莓','🍓'],['ㄙ','思','傘','☂️'],
 ['ㄧ','衣','衣服','👕'],['ㄨ','屋','烏龜','🐢'],['ㄩ','迂','魚','🐟'],
 ['ㄚ','啊','阿公','👴'],['ㄛ','喔','公雞喔喔叫','🐓'],['ㄜ','鵝','鵝','🦢'],['ㄝ','欸','葉子','🍃'],
 ['ㄞ','哀','愛心','❤️'],['ㄟ','欸','杯子','🥤'],['ㄠ','凹','帽子','🧢'],['ㄡ','歐','猴子','🐒'],
-['ㄢ','安','高山','⛰️'],['ㄣ','恩','門','🚪'],['ㄤ','昂','糖果','🍬'],['ㄥ','鞥','蜜蜂','🐝'],['ㄦ','兒','耳朵','👂']
+['ㄢ','安','山','⛰️'],['ㄣ','恩','門','🚪'],['ㄤ','昂','糖果','🍬'],['ㄥ','鞥','風箏','🪁'],['ㄦ','兒','耳朵','👂']
 ];
 const G=[[0,1,2,3],[4,5,6,7],[8,9,10],[11,12,13],[14,15,16,17],[18,19,20],[21,22,23],[24,25,26,27],[28,29,30,31],[32,33,34,35,36]];
 const STK=['🦄','🐬','🦋','🐧','🦒','🐼','🐙','🦖','🐳','🦊'];
@@ -256,6 +259,7 @@ const chime=()=>[523,659,784,1047].forEach((f,i)=>tone(f,i*.09,.4,'triangle',.18
 const boop=()=>{tone(392,0,.18,'sine',.08);tone(330,.13,.25,'sine',.08)};
 const click=()=>tone(880,0,.07,'triangle',.06);
 const fanfare=()=>[523,659,784,659,784,1047].forEach((f,i)=>tone(f,i*.13,.35,'triangle',.18));
+const pic=i=>REC.has('img'+i)?`<img class="pic" src="${REC.get('img'+i)}" alt="">`:D[i][3];
 const sound=i=>D[i][1],full=i=>`${D[i][1]}，${D[i][2]}的${D[i][1]}`,kp=i=>['k'+i,full(i)];
 
 function burst(el,n){
@@ -281,7 +285,7 @@ function showStart(){
 function showMap(){
   S=null;
   app.innerHTML=`<h1>注音小探險</h1><p class="sub">選一座小島</p>
-  <div class="map">${G.map((g,i)=>`<button class="isle" style="--c:${COL[i]}" data-a="lv" data-i="${i}" aria-label="第${i+1}島 ${g.map(k=>D[k][0]).join('')}"><span class="em">${D[g[0]][3]}</span><b>${g.map(k=>D[k][0]).join('')}</b><span class="stars">${stars(P.st[i])}</span></button>`).join('')}</div>
+  <div class="map">${G.map((g,i)=>`<button class="isle" style="--c:${COL[i]}" data-a="lv" data-i="${i}" aria-label="第${i+1}島 ${g.map(k=>D[k][0]).join('')}"><span class="em">${pic(g[0])}</span><b>${g.map(k=>D[k][0]).join('')}</b><span class="stars">${stars(P.st[i])}</span></button>`).join('')}</div>
   <button class="monbtn" data-a="mons"><span class="em">👾</span>念念看：跟注音小怪物說話</button>
   <div class="nav"><button data-a="stk"><span class="em">🦄</span>貼紙本</button><button data-a="chart"><span class="em">🔤</span>注音表</button><button class="par" data-a="par" aria-label="家長，按住兩秒">家長<br>按住</button></div>
   <p class="tip">聲音用手機內建語音念；沒聲音請檢查靜音鍵和音量</p>`;
@@ -299,7 +303,7 @@ function topBar(mid){return `<div class="top"><button class="icon" data-a="home"
 function showLearn(){
   const g=G[S.li],k=g[S.learn];
   app.innerHTML=`${topBar(g.map((_,j)=>`<i class="${j<=S.learn?'on':''}"></i>`).join(''))}
-  <div class="learn"><button class="lcard" data-a="replay" aria-label="${D[k][0]} ${D[k][2]}"><span class="sym">${D[k][0]}</span><span class="em">${D[k][3]}</span><span class="word">${D[k][2]}</span></button>
+  <div class="learn"><button class="lcard" data-a="replay" aria-label="${D[k][0]} ${D[k][2]}"><span class="sym">${D[k][0]}</span><span class="em">${pic(k)}</span><span class="word">${D[k][2]}</span></button>
   <button class="next" data-a="lnext" aria-label="下一個">${I.play}</button></div>`;
   talk([kp(k)]);
 }
@@ -308,7 +312,7 @@ function showRound(){
   const opts=S.rounds[S.r];S.wrong=0;S.busy=false;
   app.innerHTML=`${topBar(S.seq.map((_,j)=>`<i class="${j<S.r?'on':''}"></i>`).join(''))}
   <div class="ask"><button class="ear" data-a="replay" aria-label="再聽一次">${I.ear}</button></div>
-  <div class="opts n${opts.length}">${opts.map(k=>`<button class="opt ${S.mode==='sym'?'hide':''}" data-a="pick" data-k="${k}" aria-label="${D[k][0]}"><span class="sym">${D[k][0]}</span><span class="em">${D[k][3]}</span></button>`).join('')}</div>`;
+  <div class="opts n${opts.length}">${opts.map(k=>`<button class="opt ${S.mode==='sym'?'hide':''}" data-a="pick" data-k="${k}" aria-label="${D[k][0]}"><span class="sym">${D[k][0]}</span><span class="em">${pic(k)}</span></button>`).join('')}</div>`;
   setTimeout(()=>{if(S&&!S.busy)talk(promptParts())},350);
 }
 function pick(btn){
@@ -349,7 +353,7 @@ function showStickers(){
 }
 function popCard(k){
   const o=document.createElement('div');o.className='over';o.dataset.a='close';
-  o.innerHTML=`<div class="lcard" data-a="close"><span class="sym">${D[k][0]}</span><span class="em">${D[k][3]}</span><span class="word">${D[k][2]}</span></div>`;
+  o.innerHTML=`<div class="lcard" data-a="close"><span class="sym">${D[k][0]}</span><span class="em">${pic(k)}</span><span class="word">${D[k][2]}</span></div>`;
   document.body.appendChild(o);talk([kp(k)]);
 }
 
@@ -359,17 +363,21 @@ const SLOTS=[['start','開始時','我們一起來玩注音吧！'],['p0','答�
 let ptab=0,micStream=null,recNow=null,pmsg=null;
 let micBlocked=!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder);
 try{if(document.featurePolicy&&!document.featurePolicy.allowsFeature('microphone'))micBlocked=true}catch(e){}
-function slotsOf(t){return t===0?SLOTS.slice(0,8):G[t-1].flatMap(k=>SLOTS.filter(x=>x[0]==='k'+k||x[0]==='q'+k))}
+function slotsOf(t){return t===0?SLOTS.slice(0,8):G[t-1].flatMap(k=>[['img'+k,D[k][0]+' 圖片','換成家裡的照片（'+D[k][2]+'）'],...SLOTS.filter(x=>x[0]==='k'+k||x[0]==='q'+k)])}
+const okKey=k=>SLOTS.some(z=>z[0]===k)||(/^img\d+$/.test(k)&&+k.slice(3)<D.length);
 function showParent(){
   S=null;const old=app.querySelector('.plist'),sc=old?old.scrollTop:0;
   const note=micBlocked
-    ?'這個頁面在 Claude 裡用不了麥克風，所以「錄」按不了。可以改用 iPhone 的「語音備忘錄」：<br>1. 錄好後點那段錄音，按「⋯」<br>2. 選「分享」→「儲存到檔案」→「我的 iPhone」→ 儲存<br>3. 回這裡按那一句的「檔案」→「瀏覽」，找到它放進來<br>語音備忘錄沒先存到「檔案」，這裡會找不到。放到獨立網址（例如 GitHub Pages）或包成 App，就能直接按「錄」。'
-    :'按「錄」開始說，說完再按一次停（最長 7 秒）。錄好的聲音只存在這支手機，遊戲會先播你的聲音，沒錄的用手機語音。';
-  app.innerHTML=`<div class="top"><button class="icon" data-a="home" aria-label="回地圖">${I.home}</button><span class="ttl">爸媽錄音</span><span style="width:60px"></span></div>
+    ?'每座島的注音可以換成家裡的照片（按「換圖」）。<br>這個頁面在 Claude 裡用不了麥克風，所以「錄」按不了。可以改用 iPhone 的「語音備忘錄」：<br>1. 錄好後點那段錄音，按「⋯」<br>2. 選「分享」→「儲存到檔案」→「我的 iPhone」→ 儲存<br>3. 回這裡按那一句的「檔案」→「瀏覽」，找到它放進來<br>語音備忘錄沒先存到「檔案」，這裡會找不到。放到獨立網址（例如 GitHub Pages）或包成 App，就能直接按「錄」。'
+    :'每座島的注音可以換成家裡的照片（按「換圖」）。<br>按「錄」開始說，說完再按一次停（最長 7 秒）。錄好的聲音只存在這支手機，遊戲會先播你的聲音，沒錄的用手機語音。';
+  app.innerHTML=`<div class="top"><button class="icon" data-a="home" aria-label="回地圖">${I.home}</button><span class="ttl">爸媽設定</span><span style="width:60px"></span></div>
   <p class="note">${note}${idb?'':'<br>這支手機不能保存錄音，關掉頁面就會消失。'}${ptab===0?'<br>答對時會隨機播一句鼓勵，接著播那個注音的念法。':''}</p>
   <div class="tools"><button data-a="exp">匯出全部錄音</button><label>匯入錄音包<input type="file" data-pack="1" aria-label="選錄音包"></label><button data-a="polall">美化已存的</button><button data-a="auto" class="${AUTO?'on':''}">自動美化：${AUTO?'開':'關'}</button></div>
   ${pmsg?`<p class="msg ${pmsg[0]}">${pmsg[1]}</p>`:''}<div class="tabs">${['鼓勵',...G.map(g=>g.map(k=>D[k][0]).join(''))].map((t,i)=>`<button class="${i===ptab?'on':''}" data-a="ptab" data-i="${i}">${t}</button>`).join('')}</div>
-  <div class="plist">${slotsOf(ptab).map(([key,lab,txt])=>{const has=REC.has(key),ing=recNow&&recNow.key===key;return `<div class="prow ${has?'has':''}"><div class="pl"><b>${lab}</b><span>說：${txt}</span></div>
+  <div class="plist">${slotsOf(ptab).map(([key,lab,txt])=>{const has=REC.has(key),ing=recNow&&recNow.key===key;if(key.startsWith('img')){const k=+key.slice(3);return `<div class="prow imgrow ${has?'has':''}"><div class="pl"><b>${lab}</b><span>${txt}</span></div>
+  <span class="thumb">${pic(k)}</span><span></span>
+  <button class="pb" data-a="pdel" data-k="${key}" ${has?'':'disabled'}>原圖</button>
+  <label class="pb">換圖<input type="file" accept="image/*" data-img="${k}" aria-label="從相簿選照片"></label></div>`}return `<div class="prow ${has?'has':''}"><div class="pl"><b>${lab}</b><span>說：${txt}</span></div>
   <button class="pb rec ${ing?'recing':''}" data-a="rec" data-k="${key}" ${micBlocked?'disabled':''}>${ing?'停':'錄'}</button>
   <button class="pb" data-a="pplay" data-k="${key}" ${has?'':'disabled'} aria-label="播放">▶</button>
   <button class="pb" data-a="pdel" data-k="${key}" ${has?'':'disabled'}>刪</button>
@@ -394,15 +402,16 @@ function setMsg(kind,t){pmsg=[kind,t];if(app.querySelector('.plist'))showParent(
 let DL=null;try{if(window.claude&&window.claude.use)window.claude.use('downloads').then(x=>{DL=x}).catch(()=>{})}catch(e){}
 const b64=bl=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]||'');r.onerror=rej;r.readAsDataURL(bl)});
 const recBlob=async k=>(await fetch(REC.get(k))).blob();
+function shrinkImg(f){return new Promise((res,rej)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{try{const m=480,sc=Math.min(1,m/Math.max(im.naturalWidth,im.naturalHeight)),w=Math.max(1,Math.round(im.naturalWidth*sc)),h=Math.max(1,Math.round(im.naturalHeight*sc)),c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);URL.revokeObjectURL(u);c.toBlob(b=>b?res(b):rej(new Error('blob')),'image/jpeg',.85)}catch(e){rej(e)}};im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('img'))};im.src=u})}
 async function exportAll(){
-  const keys=[...REC.keys()].filter(k=>SLOTS.some(z=>z[0]===k));
+  const keys=[...REC.keys()].filter(okKey);
   if(!keys.length){setMsg('bad','還沒有錄音可以匯出。');return}
   setMsg('ok','打包中…');
   const items={};
   try{for(const k of keys){const bl=await recBlob(k);items[k]={type:bl.type||'audio/wav',data:await b64(bl)}}}catch(e){setMsg('bad','打包失敗，請再試一次。');return}
   const d=new Date(),name=`注音小探險錄音包 ${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}.json`;
   const blob=new Blob([JSON.stringify({app:'zhuyin-kid',v:1,count:keys.length,items})],{type:'application/json'});
-  if(DL){try{await DL.save({filename:name,data:blob});setMsg('ok','已匯出 '+keys.length+' 句錄音。到新網址按「匯入錄音包」選這個檔就能搬過去。')}catch(e){setMsg('bad',e&&e.code==='declined'?'取消了匯出。':'這裡存不了檔案（'+(e&&e.code||'錯誤')+'）。')}return}
+  if(DL){try{await DL.save({filename:name,data:blob});setMsg('ok','已匯出 '+keys.length+' 個錄音和照片。到新網址按「匯入錄音包」選這個檔就能搬過去。')}catch(e){setMsg('bad',e&&e.code==='declined'?'取消了匯出。':'這裡存不了檔案（'+(e&&e.code||'錯誤')+'）。')}return}
   try{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setMsg('ok','已匯出 '+keys.length+' 句錄音（看下載或「檔案」App）。')}catch(e){setMsg('bad','這裡存不了檔案。')}
 }
 async function importPack(f){
@@ -411,19 +420,21 @@ async function importPack(f){
   if(!j||j.app!=='zhuyin-kid'||!j.items||typeof j.items!=='object'){setMsg('bad','這不是注音小探險的錄音包。');return}
   let c=0;
   for(const [k,v] of Object.entries(j.items)){
-    if(!SLOTS.some(z=>z[0]===k)||!v||typeof v.data!=='string')continue;
-    try{const bin=atob(v.data),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);const t=/^audio\/[\w.+-]+$/.test(v.type)?v.type:'audio/wav';putRec(k,new Blob([u],{type:t}));c++}catch(e){}
+    if(!okKey(k)||!v||typeof v.data!=='string')continue;
+    try{const bin=atob(v.data),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);const t=k.startsWith('img')?'image/jpeg':(/^audio\/[\w.+-]+$/.test(v.type)?v.type:'audio/wav');putRec(k,new Blob([u],{type:t}));c++}catch(e){}
   }
-  setMsg(c?'ok':'bad',c?'已匯入 '+c+' 句錄音。':'錄音包裡沒有能用的錄音。');
+  setMsg(c?'ok':'bad',c?'已匯入 '+c+' 個錄音和照片。':'錄音包裡沒有能用的錄音。');
 }
 async function polishAll(){
-  const keys=[...REC.keys()];if(!keys.length){setMsg('bad','還沒有錄音。');return}
+  const keys=[...REC.keys()].filter(k=>!k.startsWith('img'));if(!keys.length){setMsg('bad','還沒有錄音。');return}
   let c=0;for(let i=0;i<keys.length;i++){setMsg('ok','美化中… '+(i+1)+'/'+keys.length);try{const x=await polish(await recBlob(keys[i]));if(x){putRec(keys[i],x);c++}}catch(e){}}
   setMsg('ok','美化好 '+c+' 句，按 ▶ 聽聽看。');
 }
 document.addEventListener('change',async e=>{
   const inp=e.target;if(!inp||inp.type!=='file')return;
   if(inp.dataset.pack){importPack(inp.files&&inp.files[0]);inp.value='';return}
+  if(inp.dataset.img!==undefined){const k=+inp.dataset.img,f=inp.files&&inp.files[0];inp.value='';if(!f)return;setMsg('ok','處理照片中…');
+    try{const bl=await shrinkImg(f);putRec('img'+k,bl);setMsg('ok','「'+D[k][0]+'」換成你的照片了。不喜歡按「原圖」換回來。')}catch(err){setMsg('bad','這張照片讀不了，換一張試試。')}return}
   if(!inp.dataset.k)return;
   const key=inp.dataset.k,f=inp.files&&inp.files[0];
   if(!f){setMsg('bad','沒有選到檔案，再按一次「檔案」試試。');return}
