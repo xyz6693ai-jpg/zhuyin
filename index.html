@@ -110,6 +110,10 @@ h1{font-size:40px;line-height:1.05;margin:6px 0 2px;text-align:center;letter-spa
 .pb:disabled{opacity:.3}
 img.pic{width:1.1em;height:1.1em;object-fit:cover;border-radius:50%;vertical-align:middle;display:inline-block}
 .prow.imgrow{background:#fff7dc}
+.prow.stale{box-shadow:0 0 0 3px #e53920}
+.prow.stale.has .pl b::after{content:''}
+.pl .redo{color:#fff!important;background:#e53920;border-radius:8px;padding:1px 8px;font-weight:800;display:inline-block!important;margin:2px 0}
+.tabs button{position:relative}.tabs .dot{position:absolute;top:4px;right:4px;width:10px;height:10px;border-radius:50%;background:#e53920}
 .zy{display:block;font-size:24px;font-weight:700;color:var(--soft);letter-spacing:1px;margin-top:2px}
 .zy i{display:inline-block;width:.6em}
 .zy em{font-style:normal;color:#e53920;font-size:1.25em;font-weight:900}
@@ -227,7 +231,13 @@ function unlockAudio(){try{au.src=silentUrl();au.play().catch(()=>{})}catch(e){}
 function openDB(){return new Promise(r=>{try{const q=indexedDB.open('zhuyin-rec',1);q.onupgradeneeded=()=>q.result.createObjectStore('r');q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch(e){r(null)}})}
 async function loadRecs(){idb=await openDB();if(!idb)return;await new Promise(res=>{try{const c=idb.transaction('r','readonly').objectStore('r').openCursor();c.onsuccess=()=>{const cur=c.result;if(cur){REC.set(cur.key,URL.createObjectURL(cur.value));cur.continue()}else res()};c.onerror=()=>res()}catch(e){res()}})}
 function putRec(key,blob,onSaveFail){if(REC.has(key))URL.revokeObjectURL(REC.get(key));REC.set(key,URL.createObjectURL(blob));if(!idb){onSaveFail&&onSaveFail();return}try{const tx=idb.transaction('r','readwrite');tx.objectStore('r').put(blob,key);tx.onerror=tx.onabort=()=>{onSaveFail&&onSaveFail()}}catch(e){onSaveFail&&onSaveFail()}}
-function delRec(key){if(REC.has(key))URL.revokeObjectURL(REC.get(key));REC.delete(key);try{idb&&idb.transaction('r','readwrite').objectStore('r').delete(key)}catch(e){}}
+/* 記住錄音當時的例詞；例詞之後改了就標「要重錄」 */
+let RW={};try{RW=JSON.parse(localStorage.getItem('zhuyin-recword'))||{}}catch(e){}
+const OLDW={'ㄉ':'雞蛋','ㄐ':'小雞','ㄙ':'雨傘','ㄢ':'高山','ㄥ':'蜜蜂'};/* 12/19 改過例詞的五張，舊錄音沒有記例詞時當作舊的 */
+function setWord(key,w){if(w)RW[key]=w;else delete RW[key];try{localStorage.setItem('zhuyin-recword',JSON.stringify(RW))}catch(e){}}
+const keyK=key=>/^[kq]\d+$/.test(key)?+key.slice(1):-1;
+function stale(key){const k=keyK(key);if(k<0||!REC.has(key))return false;const w=RW[key]||OLDW[D[k][0]]||D[k][2];return w!==D[k][2]}
+function delRec(key){setWord(key,null);if(REC.has(key))URL.revokeObjectURL(REC.get(key));REC.delete(key);try{idb&&idb.transaction('r','readwrite').objectStore('r').delete(key)}catch(e){}}
 
 let sayId=0;
 function stopAll(){try{au.pause()}catch(e){}try{if(SS&&(SS.speaking||SS.pending))SS.cancel()}catch(e){}}
@@ -377,13 +387,13 @@ function showParent(){
     ?'每座島的注音可以換成家裡的照片（按「換圖」）。<br>這個頁面在 Claude 裡用不了麥克風，所以「錄」按不了。可以改用 iPhone 的「語音備忘錄」：<br>1. 錄好後點那段錄音，按「⋯」<br>2. 選「分享」→「儲存到檔案」→「我的 iPhone」→ 儲存<br>3. 回這裡按那一句的「檔案」→「瀏覽」，找到它放進來<br>語音備忘錄沒先存到「檔案」，這裡會找不到。放到獨立網址（例如 GitHub Pages）或包成 App，就能直接按「錄」。'
     :'每座島的注音可以換成家裡的照片（按「換圖」）。<br>按「錄」開始說，說完再按一次停（最長 7 秒）。錄好的聲音只存在這支手機，遊戲會先播你的聲音，沒錄的用手機語音。';
   app.innerHTML=`<div class="top"><button class="icon" data-a="home" aria-label="回地圖">${I.home}</button><span class="ttl">爸媽設定</span><span style="width:60px"></span></div>
-  <p class="note">${note}${idb?'':'<br>這支手機不能保存錄音，關掉頁面就會消失。'}${ptab===0?'<br>答對時會隨機播一句鼓勵，接著播那個注音的念法。':''}</p>
+  <p class="note">${note}${idb?'':'<br>這支手機不能保存錄音，關掉頁面就會消失。'}${ptab===0?'<br>答對時會隨機播一句鼓勵，接著播那個注音的念法。':''}${SLOTS.some(z=>stale(z[0]))?'<br><b style="color:#e53920">有紅點的分頁裡有要重錄的句子。</b>':''}</p>
   <div class="tools"><button data-a="exp">匯出全部錄音</button><label>匯入錄音包<input type="file" data-pack="1" aria-label="選錄音包"></label><button data-a="polall">美化已存的</button><button data-a="auto" class="${AUTO?'on':''}">自動美化：${AUTO?'開':'關'}</button></div>
-  ${pmsg?`<p class="msg ${pmsg[0]}">${pmsg[1]}</p>`:''}<div class="tabs">${['鼓勵',...G.map(g=>g.map(k=>D[k][0]).join(''))].map((t,i)=>`<button class="${i===ptab?'on':''}" data-a="ptab" data-i="${i}">${t}</button>`).join('')}</div>
+  ${pmsg?`<p class="msg ${pmsg[0]}">${pmsg[1]}</p>`:''}<div class="tabs">${['鼓勵',...G.map(g=>g.map(k=>D[k][0]).join(''))].map((t,i)=>`<button class="${i===ptab?'on':''}" data-a="ptab" data-i="${i}">${t}${i>0&&G[i-1].some(k=>stale('k'+k)||stale('q'+k))?'<span class="dot"></span>':''}</button>`).join('')}</div>
   <div class="plist">${slotsOf(ptab).map(([key,lab,txt])=>{const has=REC.has(key),ing=recNow&&recNow.key===key;if(key.startsWith('img')){const k=+key.slice(3);return `<div class="prow imgrow ${has?'has':''}"><div class="pl"><b>${lab}</b><span>${txt}</span></div>
   <span class="thumb">${pic(k)}</span><span></span>
   <button class="pb" data-a="pdel" data-k="${key}" ${has?'':'disabled'}>原圖</button>
-  <label class="pb">換圖<input type="file" accept="image/*" data-img="${k}" aria-label="從相簿選照片"></label></div>`}return `<div class="prow ${has?'has':''}"><div class="pl"><b>${lab}</b><span>說：${txt}</span></div>
+  <label class="pb">換圖<input type="file" accept="image/*" data-img="${k}" aria-label="從相簿選照片"></label></div>`}const st=stale(key);return `<div class="prow ${has?'has':''} ${st?'stale':''}"><div class="pl"><b>${lab}</b>${st?'<span class="redo">要重錄：例詞改了</span>':''}<span>說：${txt}</span></div>
   <button class="pb rec ${ing?'recing':''}" data-a="rec" data-k="${key}" ${micBlocked?'disabled':''}>${ing?'停':'錄'}</button>
   <button class="pb" data-a="pplay" data-k="${key}" ${has?'':'disabled'} aria-label="播放">▶</button>
   <button class="pb" data-a="pdel" data-k="${key}" ${has?'':'disabled'}>刪</button>
@@ -397,7 +407,7 @@ async function recToggle(key){
   try{if(!micStream)micStream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){micBlocked=true;showParent();return}
   let mr;try{mr=new MediaRecorder(micStream)}catch(e){micBlocked=true;showParent();return}
   const ch=[];mr.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};
-  mr.onstop=async()=>{if(recNow&&recNow.mr===mr)recNow=null;if(ch.length){const [bb,pol]=await maybePolish(new Blob(ch,{type:mr.mimeType||ch[0].type||'audio/mp4'}));putRec(key,bb);pmsg=['ok','錄好「'+labOf(key)+'」了'+(pol?'（已美化）':'')+'，按 ▶ 聽聽看。']}else pmsg=['bad','沒錄到聲音，再試一次。'];if(app.querySelector('.plist'))showParent()};
+  mr.onstop=async()=>{if(recNow&&recNow.mr===mr)recNow=null;if(ch.length){const [bb,pol]=await maybePolish(new Blob(ch,{type:mr.mimeType||ch[0].type||'audio/mp4'}));putRec(key,bb);if(keyK(key)>=0)setWord(key,D[keyK(key)][2]);pmsg=['ok','錄好「'+labOf(key)+'」了'+(pol?'（已美化）':'')+'，按 ▶ 聽聽看。']}else pmsg=['bad','沒錄到聲音，再試一次。'];if(app.querySelector('.plist'))showParent()};
   try{mr.start()}catch(e){micBlocked=true;showParent();return}
   recNow={key,mr,tm:setTimeout(stopRec,7000)};showParent();
 }
@@ -416,7 +426,7 @@ async function exportAll(){
   const items={};
   try{for(const k of keys){const bl=await recBlob(k);items[k]={type:bl.type||'audio/wav',data:await b64(bl)}}}catch(e){setMsg('bad','打包失敗，請再試一次。');return}
   const d=new Date(),name=`注音小探險錄音包 ${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}.json`;
-  const blob=new Blob([JSON.stringify({app:'zhuyin-kid',v:1,count:keys.length,items})],{type:'application/json'});
+  const blob=new Blob([JSON.stringify({app:'zhuyin-kid',v:1,count:keys.length,items,words:Object.fromEntries(keys.filter(k=>keyK(k)>=0).map(k=>[k,RW[k]||OLDW[D[keyK(k)][0]]||D[keyK(k)][2]]))})],{type:'application/json'});
   if(DL){try{await DL.save({filename:name,data:blob});setMsg('ok','已匯出 '+keys.length+' 個錄音和照片。到新網址按「匯入錄音包」選這個檔就能搬過去。')}catch(e){setMsg('bad',e&&e.code==='declined'?'取消了匯出。':'這裡存不了檔案（'+(e&&e.code||'錯誤')+'）。')}return}
   try{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setMsg('ok','已匯出 '+keys.length+' 句錄音（看下載或「檔案」App）。')}catch(e){setMsg('bad','這裡存不了檔案。')}
 }
@@ -427,7 +437,7 @@ async function importPack(f){
   let c=0;
   for(const [k,v] of Object.entries(j.items)){
     if(!okKey(k)||!v||typeof v.data!=='string')continue;
-    try{const bin=atob(v.data),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);const t=k.startsWith('img')?'image/jpeg':(/^audio\/[\w.+-]+$/.test(v.type)?v.type:'audio/wav');putRec(k,new Blob([u],{type:t}));c++}catch(e){}
+    try{const bin=atob(v.data),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);const t=k.startsWith('img')?'image/jpeg':(/^audio\/[\w.+-]+$/.test(v.type)?v.type:'audio/wav');putRec(k,new Blob([u],{type:t}));setWord(k,j.words&&typeof j.words[k]==='string'?j.words[k]:null);c++}catch(e){}
   }
   setMsg(c?'ok':'bad',c?'已匯入 '+c+' 個錄音和照片。':'錄音包裡沒有能用的錄音。');
 }
@@ -452,6 +462,7 @@ document.addEventListener('change',async e=>{
   if(AUTO)setMsg('ok','整理音質中…');
   const [bb,pol]=await maybePolish(blob);
   let saveFail=false;const tag=pol?'（已美化）':'';
+  if(keyK(key)>=0)setWord(key,D[keyK(key)][2]);
   putRec(key,bb,()=>{saveFail=true;setMsg('ok','已放進「'+labOf(key)+'」'+tag+'，可以按 ▶ 聽。不過這支手機存不住錄音，關掉頁面就會消失。')});
   if(!saveFail)setMsg('ok','已放進「'+labOf(key)+'」'+tag+'，按 ▶ 聽聽看。');
 });
