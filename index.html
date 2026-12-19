@@ -2,6 +2,7 @@
 <html lang="zh-Hant-TW">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Cache-Control" content="no-cache">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>注音小探險</title>
 <meta name="claude:search" content="給幼兒玩的注音符號啟蒙小遊戲。聽手機念出聲音，點對的大卡片，答對有星星和音效鼓勵，過關拿動物貼紙。共十座小島涵蓋三十七個注音符號，還有可點來聽的注音表、貼紙本，以及家長可錄下自己聲音取代手機語音的錄音頁。另有「念念看」模式：注音小怪物走過來，孩子念出發亮那隻的音，手機在本機比對爸媽錄音，念對就跳走變星星。色彩明亮、按鈕很大，不用認字也能玩。">
@@ -117,6 +118,17 @@ img.pic{width:1.1em;height:1.1em;object-fit:cover;border-radius:50%;vertical-ali
 .mbox input{font:inherit;font-size:22px;color:var(--ink);border:2px solid var(--line);border-radius:14px;padding:8px 12px;font-weight:700}
 .mw{color:#c2410c;font-size:14px;min-height:20px;margin:0}
 .mrow{display:flex;gap:10px}.mrow button{flex:1;border-radius:16px;min-height:50px;font-weight:800;font-size:18px;background:var(--sky2)}.mrow .pri{background:var(--grass);color:#fff}
+.sgrp{position:relative;display:flex;align-items:center;gap:10px;background:var(--card);border-radius:20px;padding:10px 14px;box-shadow:0 4px 0 var(--line);min-height:64px;text-align:start;width:100%}
+.sgrp.op{background:#fff3c4}
+.sgrp b{font-size:34px;font-weight:800;min-width:1.2em}
+.sgrp .em{font-size:36px;line-height:1}
+.sgrp .gw{flex:1;font-size:18px;font-weight:700;color:var(--soft)}
+.sgrp .gr{font-size:14px;font-weight:800;color:var(--soft);background:var(--sky2);border-radius:10px;padding:3px 8px}
+.sgrp .gr.ok{color:#1f6b33;background:#d9f5df}
+.sgrp .car{font-size:14px;color:var(--soft)}
+.sgrp .dot{position:absolute;top:6px;right:8px;width:12px;height:12px;border-radius:50%;background:#e53920;box-shadow:0 0 0 2px #fff}
+.gbody{display:flex;flex-direction:column;gap:8px;padding:0 0 6px 14px;border-left:4px solid #ffcf3f;margin-left:12px}
+.ver{font-size:12px;color:var(--soft);text-align:center;margin:6px 0 0}
 .prow.stale{box-shadow:0 0 0 3px #e53920}
 .prow.stale.has .pl b::after{content:''}
 .pl .redo{color:#fff!important;background:#e53920;border-radius:8px;padding:1px 8px;font-weight:800;display:inline-block!important;margin:2px 0}
@@ -190,7 +202,7 @@ const G=[[0,1,2,3],[4,5,6,7],[8,9,10],[11,12,13],[14,15,16,17],[18,19,20],[21,22
 const STK=['🦄','🐬','🦋','🐧','🦒','🐼','🐙','🦖','🐳','🦊'];
 const COL=['#ffd36b','#a8e6a1','#ffb3c1','#b9d7ff','#ffc58a','#d7c2ff','#9fe3df','#ffe08a','#c8ef9b','#ffb8a8'];
 const PRAISE=['好棒！','答對了！','你好厲害！','哇，找到了！','太棒了！'];
-const KEY='zhuyin-kid-v1';
+const KEY='zhuyin-kid-v1',VER='12/20 02:35';
 let P={st:Array(G.length).fill(0)};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.st))P.st=G.map((_,i)=>s.st[i]|0)}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}};
@@ -293,7 +305,7 @@ applyWords();
 /* 自動拼注音：繁體轉簡體（取詞的讀音更準）→ 拼音 → 注音。程式庫放在 lib/，第一次用時才載入 */
 let LIBP=null;
 function loadLibs(){if(LIBP)return LIBP;const one=src=>new Promise((res,rej)=>{const t=document.createElement('script');t.src=src;t.onload=res;t.onerror=rej;document.head.appendChild(t)});
-  LIBP=Promise.all([window.pinyinPro?0:one('lib/pinyin-pro.js'),window.OpenCC?0:one('lib/opencc-t2cn.js')]).then(()=>true).catch(()=>{LIBP=null;return false});return LIBP}
+  LIBP=Promise.all([window.pinyinPro?0:one('lib/pinyin-pro.js?v=3.29.5'),window.OpenCC?0:one('lib/opencc-t2cn.js?v=1.4.2')]).then(()=>true).catch(()=>{LIBP=null;return false});return LIBP}
 const PY_I={b:'ㄅ',p:'ㄆ',m:'ㄇ',f:'ㄈ',d:'ㄉ',t:'ㄊ',n:'ㄋ',l:'ㄌ',g:'ㄍ',k:'ㄎ',h:'ㄏ',j:'ㄐ',q:'ㄑ',x:'ㄒ',zh:'ㄓ',ch:'ㄔ',sh:'ㄕ',r:'ㄖ',z:'ㄗ',c:'ㄘ',s:'ㄙ'};
 const PY_F={a:'ㄚ',o:'ㄛ',e:'ㄜ','ê':'ㄝ',ai:'ㄞ',ei:'ㄟ',ao:'ㄠ',ou:'ㄡ',an:'ㄢ',en:'ㄣ',ang:'ㄤ',eng:'ㄥ',er:'ㄦ',ong:'ㄨㄥ',i:'ㄧ',ia:'ㄧㄚ',io:'ㄧㄛ',ie:'ㄧㄝ',iai:'ㄧㄞ',iao:'ㄧㄠ',iu:'ㄧㄡ',iou:'ㄧㄡ',ian:'ㄧㄢ',in:'ㄧㄣ',iang:'ㄧㄤ',ing:'ㄧㄥ',iong:'ㄩㄥ',u:'ㄨ',ua:'ㄨㄚ',uo:'ㄨㄛ',uai:'ㄨㄞ',ui:'ㄨㄟ',uei:'ㄨㄟ',uan:'ㄨㄢ',un:'ㄨㄣ',uen:'ㄨㄣ',uang:'ㄨㄤ',ueng:'ㄨㄥ','ü':'ㄩ','üe':'ㄩㄝ','üan':'ㄩㄢ','ün':'ㄩㄣ',m:'ㄇ',n:'ㄋ',ng:'ㄫ'};
 function py2zy(py){
@@ -425,18 +437,9 @@ const SLOTS=[['start','開始時','我們一起來玩注音吧！'],['p0','答�
 let ptab=0,micStream=null,recNow=null,pmsg=null;
 let micBlocked=!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder);
 try{if(document.featurePolicy&&!document.featurePolicy.allowsFeature('microphone'))micBlocked=true}catch(e){}
-function slotsOf(t){return t===0?SLOTS.slice(0,8):G[t-1].flatMap(k=>[['wd'+k,D[k][0]+' 例詞',''],['img'+k,D[k][0]+' 圖片','換成家裡的照片（'+D[k][2]+'）'],...SLOTS.filter(x=>x[0]==='k'+k||x[0]==='q'+k)])}
+function slotsOf(t){return t===0?SLOTS.slice(0,8):(t<0?[-1-t]:G[t-1]).flatMap(k=>[['wd'+k,D[k][0]+' 例詞',''],['img'+k,D[k][0]+' 圖片','換成家裡的照片（'+D[k][2]+'）'],...SLOTS.filter(x=>x[0]==='k'+k||x[0]==='q'+k)])}
 const okKey=k=>/^wd\d+$/.test(k)||SLOTS.some(z=>z[0]===k)||(/^img\d+$/.test(k)&&+k.slice(3)<D.length);
-function showParent(){
-  S=null;const old=app.querySelector('.plist'),sc=old?old.scrollTop:0;
-  const note=micBlocked
-    ?'每座島的注音可以換成家裡的照片（按「換圖」）。<br>這個頁面在 Claude 裡用不了麥克風，所以「錄」按不了。可以改用 iPhone 的「語音備忘錄」：<br>1. 錄好後點那段錄音，按「⋯」<br>2. 選「分享」→「儲存到檔案」→「我的 iPhone」→ 儲存<br>3. 回這裡按那一句的「檔案」→「瀏覽」，找到它放進來<br>語音備忘錄沒先存到「檔案」，這裡會找不到。放到獨立網址（例如 GitHub Pages）或包成 App，就能直接按「錄」。'
-    :'每座島的注音可以換成家裡的照片（按「換圖」）。<br>按「錄」開始說，說完再按一次停（最長 7 秒）。錄好的聲音只存在這支手機，遊戲會先播你的聲音，沒錄的用手機語音。';
-  app.innerHTML=`<div class="top"><button class="icon" data-a="home" aria-label="回地圖">${I.home}</button><span class="ttl">爸媽設定</span><span style="width:60px"></span></div>
-  <p class="note">${note}${idb?'':'<br>這支手機不能保存錄音，關掉頁面就會消失。'}${ptab===0?'<br>答對時會隨機播一句鼓勵，接著播那個注音的念法。':''}${SLOTS.some(z=>stale(z[0]))?'<br><b style="color:#e53920">有紅點的分頁裡有要重錄的句子。</b>':''}</p>
-  <div class="tools"><button data-a="exp">匯出全部錄音</button><label>匯入錄音包<input type="file" data-pack="1" aria-label="選錄音包"></label><button data-a="polall">美化已存的</button><button data-a="auto" class="${AUTO?'on':''}">自動美化：${AUTO?'開':'關'}</button></div>
-  ${pmsg?`<p class="msg ${pmsg[0]}">${pmsg[1]}</p>`:''}<div class="tabs">${['鼓勵',...G.map(g=>g.map(k=>D[k][0]).join(''))].map((t,i)=>`<button class="${i===ptab?'on':''}" data-a="ptab" data-i="${i}">${t}${i>0&&G[i-1].some(k=>stale('k'+k)||stale('q'+k))?'<span class="dot"></span>':''}</button>`).join('')}</div>
-  <div class="plist">${slotsOf(ptab).map(([key,lab,txt])=>{const has=REC.has(key),ing=recNow&&recNow.key===key;if(key.startsWith('wd')){const k=+key.slice(2),cw=!!WORDS[k];return `<div class="prow imgrow ${cw?'has':''}"><div class="pl"><b>${lab}</b><span>${D[k][2]}</span>${zy(k)}</div>
+function prow([key,lab,txt]){const has=REC.has(key),ing=recNow&&recNow.key===key;if(key.startsWith('wd')){const k=+key.slice(2),cw=!!WORDS[k];return `<div class="prow imgrow ${cw?'has':''}"><div class="pl"><b>${lab}</b><span>${D[k][2]}</span>${zy(k)}</div>
   <span></span><span></span>
   <button class="pb" data-a="wreset" data-k="${k}" ${cw?'':'disabled'}>原字</button>
   <button class="pb" data-a="wedit" data-k="${k}">改字</button></div>`}if(key.startsWith('img')){const k=+key.slice(3);return `<div class="prow imgrow ${has?'has':''}"><div class="pl"><b>${lab}</b><span>${txt}</span></div>
@@ -446,8 +449,23 @@ function showParent(){
   <button class="pb rec ${ing?'recing':''} ${st?'need':''}" data-a="rec" data-k="${key}" ${micBlocked?'disabled':''}>${ing?'停':'錄'}</button>
   <button class="pb" data-a="pplay" data-k="${key}" ${has?'':'disabled'} aria-label="播放">▶</button>
   <button class="pb" data-a="pdel" data-k="${key}" ${has?'':'disabled'}>刪</button>
-  <label class="pb">檔案<input type="file" data-k="${key}" aria-label="選錄音檔"></label></div>`}).join('')}</div>`;
+  <label class="pb">檔案<input type="file" data-k="${key}" aria-label="選錄音檔"></label></div>`}
+/* 每個注音收成一列：符號、小圖、例詞、錄音幾句、要重錄紅點；點開才看按鈕（記住開了哪些） */
+let OPEN={};try{OPEN=JSON.parse(localStorage.getItem('zhuyin-open'))||{}}catch(e){}
+function grpHtml(k){const n=['k'+k,'q'+k].filter(x=>REC.has(x)).length,st=stale('k'+k)||stale('q'+k),op=!!OPEN[k];
+  return `<button class="sgrp ${op?'op':''}" data-a="sopen" data-k="${k}" aria-expanded="${op}"><b>${D[k][0]}</b><span class="em">${pic(k)}</span><span class="gw">${D[k][2]}</span><span class="gr ${n===2?'ok':''}">錄 ${n}/2</span>${st?'<span class="dot"></span>':''}<span class="car">${op?'▲':'▼'}</span></button>`+(op?`<div class="gbody">${slotsOf(-1-k).map(prow).join('')}</div>`:'')}
+function showParent(){
+  S=null;const old=app.querySelector('.plist'),sc=old?old.scrollTop:0;
+  const note=micBlocked
+    ?'每座島的注音可以換成家裡的照片（按「換圖」）。<br>這個頁面在 Claude 裡用不了麥克風，所以「錄」按不了。可以改用 iPhone 的「語音備忘錄」：<br>1. 錄好後點那段錄音，按「⋯」<br>2. 選「分享」→「儲存到檔案」→「我的 iPhone」→ 儲存<br>3. 回這裡按那一句的「檔案」→「瀏覽」，找到它放進來<br>語音備忘錄沒先存到「檔案」，這裡會找不到。放到獨立網址（例如 GitHub Pages）或包成 App，就能直接按「錄」。'
+    :'每座島的注音可以換成家裡的照片（按「換圖」）。<br>按「錄」開始說，說完再按一次停（最長 7 秒）。錄好的聲音只存在這支手機，遊戲會先播你的聲音，沒錄的用手機語音。';
+  app.innerHTML=`<div class="top"><button class="icon" data-a="home" aria-label="回地圖">${I.home}</button><span class="ttl">爸媽設定</span><span style="width:60px"></span></div>
+  <p class="note">${note}${idb?'':'<br>這支手機不能保存錄音，關掉頁面就會消失。'}${ptab===0?'<br>答對時會隨機播一句鼓勵，接著播那個注音的念法。':''}${SLOTS.some(z=>stale(z[0]))?'<br><b style="color:#e53920">有紅點的分頁裡有要重錄的句子。</b>':''}</p>
+  <div class="tools"><button data-a="exp">匯出全部錄音</button><label>匯入錄音包<input type="file" data-pack="1" aria-label="選錄音包"></label><button data-a="polall">美化已存的</button><button data-a="auto" class="${AUTO?'on':''}">自動美化：${AUTO?'開':'關'}</button></div>
+  ${pmsg?`<p class="msg ${pmsg[0]}">${pmsg[1]}</p>`:''}<div class="tabs">${['鼓勵',...G.map(g=>g.map(k=>D[k][0]).join(''))].map((t,i)=>`<button class="${i===ptab?'on':''}" data-a="ptab" data-i="${i}">${t}${i>0&&G[i-1].some(k=>stale('k'+k)||stale('q'+k))?'<span class="dot"></span>':''}</button>`).join('')}</div>
+  <div class="plist">${ptab===0?slotsOf(0).map(prow).join(''):G[ptab-1].map(grpHtml).join('')}</div>`;
   const nl=app.querySelector('.plist');if(nl)nl.scrollTop=sc;
+  app.insertAdjacentHTML('beforeend','<p class="ver">版本 '+VER+'</p>');
 }
 async function recToggle(key){
   if(recNow){stopRec();return}
@@ -634,6 +652,7 @@ document.addEventListener('click',e=>{
   else if(a==='mok'){monYes()}
   else if(a==='mno'){monNo()}
   else if(a==='mhint'){}
+  else if(a==='sopen'){const k=+b.dataset.k;OPEN[k]=!OPEN[k];if(!OPEN[k])delete OPEN[k];try{localStorage.setItem('zhuyin-open',JSON.stringify(OPEN))}catch(e){}showParent()}
   else if(a==='wedit'){openWordEdit(+b.dataset.k)}
   else if(a==='wcancel'){document.querySelectorAll('.modal').forEach(x=>x.remove())}
   else if(a==='wsave'){const k=+b.dataset.k,o=b.closest('.modal'),w=cleanW(o.querySelector('#nw').value),z=cleanZ(o.querySelector('#nz').value);o.remove();
