@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>注音小探險</title>
+<meta name="claude:search" content="給幼兒玩的注音符號啟蒙小遊戲。聽手機念出聲音，點對的大卡片，答對有星星和音效鼓勵，過關拿動物貼紙。共十座小島涵蓋三十七個注音符號，還有可點來聽的注音表、貼紙本，以及家長可錄下自己聲音取代手機語音的錄音頁。色彩明亮、按鈕很大，不用認字也能玩。">
+<style>
+:root{color-scheme:light;--sky:#bfe6ff;--sky2:#e6f6ff;--sun:#ffcf3f;--ink:#22303f;--soft:#5b6b7c;--card:#fff;--coral:#ff7a59;--grass:#5cc977;--line:#8cc4e8}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:linear-gradient(var(--sky),var(--sky2));color:var(--ink);font:18px/1.4 -apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+#app{height:100dvh;display:flex;flex-direction:column;padding:max(12px,env(safe-area-inset-top)) 16px max(14px,env(safe-area-inset-bottom));max-width:560px;margin:0 auto}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:4px solid var(--coral);outline-offset:3px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:64px}
+.icon{width:60px;height:60px;border-radius:50%;background:var(--card);box-shadow:0 5px 0 var(--line);display:grid;place-items:center;flex:none}
+.icon svg{width:30px;height:30px}
+.icon:active{transform:translateY(4px);box-shadow:0 1px 0 var(--line)}
+.dots{display:flex;gap:7px;flex-wrap:wrap;justify-content:center}
+.dots i{width:14px;height:14px;border-radius:50%;background:#fff;opacity:.7}
+.dots i.on{background:var(--sun);opacity:1;box-shadow:0 0 0 2px #e0a800}
+h1{font-size:40px;line-height:1.05;margin:6px 0 2px;text-align:center;letter-spacing:2px}
+.sub{text-align:center;color:var(--soft);font-size:15px;margin:0 0 10px}
+/* start */
+.start{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;text-align:center}
+.sunbtn{width:min(62vw,260px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 40% 35%,#ffe680,var(--sun) 60%,#f5b800);box-shadow:0 0 0 18px #fff3,0 0 0 40px #fff2,0 10px 0 #e0a800;display:grid;place-items:center;animation:bob 2.4s ease-in-out infinite}
+.sunbtn svg{width:42%;height:42%}
+.big3{font-size:64px;font-weight:800;letter-spacing:10px}
+@keyframes bob{50%{transform:translateY(-10px)}}
+/* map */
+.map{flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding:6px 2px 14px;align-content:start}
+.isle{border-radius:28px;padding:16px 8px 12px;background:var(--c);box-shadow:0 7px 0 rgba(0,0,0,.15);display:flex;flex-direction:column;align-items:center;gap:4px;color:#22303f}
+.isle:active{transform:translateY(5px);box-shadow:0 2px 0 rgba(0,0,0,.15)}
+.isle b{font-size:40px;line-height:1.1;letter-spacing:2px;font-weight:800}
+.isle .em{font-size:30px}
+.stars{font-size:20px;letter-spacing:2px;min-height:26px}
+.stars .off{opacity:.25}
+.nav{display:flex;gap:14px}
+.nav button{flex:1;border-radius:24px;background:var(--card);box-shadow:0 6px 0 var(--line);padding:12px 6px;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:700;font-size:19px;min-height:64px}
+.nav button:active{transform:translateY(5px);box-shadow:0 1px 0 var(--line)}
+.nav .em{font-size:28px}
+.tip{font-size:13px;color:var(--soft);text-align:center;margin:10px 0 0}
+/* learn */
+.learn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+.lcard{width:min(84vw,380px);border-radius:40px;background:var(--card);box-shadow:0 10px 0 var(--line);padding:16px 10px 22px;display:flex;flex-direction:column;align-items:center;animation:pop .45s cubic-bezier(.3,1.6,.5,1)}
+.lcard .sym{font-size:min(44vw,190px);line-height:1.05;font-weight:800;color:var(--coral)}
+.lcard .em{font-size:min(28vw,120px);line-height:1.1}
+.lcard .word{font-size:26px;font-weight:700;color:var(--soft)}
+.next{width:96px;height:96px;border-radius:50%;background:var(--grass);box-shadow:0 7px 0 #36a352;display:grid;place-items:center;margin-top:14px;animation:nudge 1.6s ease-in-out infinite}
+.next svg{width:48px;height:48px}
+.next:active{transform:translateY(5px);box-shadow:0 2px 0 #36a352}
+@keyframes nudge{50%{transform:scale(1.08)}}
+@keyframes pop{from{transform:scale(.4);opacity:0}}
+/* play */
+.ask{display:flex;justify-content:center;margin:4px 0 14px}
+.ear{width:104px;height:104px;border-radius:50%;background:var(--sun);box-shadow:0 7px 0 #e0a800;display:grid;place-items:center}
+.ear svg{width:54px;height:54px}
+.ear.talk{animation:talk .5s ease-in-out infinite}
+.ear:active{transform:translateY(5px);box-shadow:0 2px 0 #e0a800}
+@keyframes talk{50%{transform:scale(1.1)}}
+.opts{flex:1;display:flex;flex-direction:column;gap:16px;padding-bottom:8px}
+.opt{flex:1;border-radius:36px;background:var(--card);box-shadow:0 8px 0 var(--line);display:flex;align-items:center;justify-content:center;gap:4%;position:relative;transition:transform .15s}
+.opt:active{transform:translateY(5px);box-shadow:0 3px 0 var(--line)}
+.opt .sym{font-weight:800;line-height:1;font-size:min(30vw,22vh,150px);color:var(--ink)}
+.opts.n3 .opt .sym{font-size:min(26vw,15vh,120px)}
+.opt .em{font-size:min(20vw,14vh,100px);line-height:1}
+.opts.n3 .opt .em{font-size:min(16vw,10vh,80px)}
+.opt.hide .em{display:none}
+.opt.yes{background:#fff6c9;box-shadow:0 8px 0 var(--sun),0 0 0 6px var(--sun);transform:scale(1.04)}
+.opt.yes .sym{color:var(--coral)}
+.opt.yes .em{display:block;animation:pop .45s cubic-bezier(.3,1.6,.5,1)}
+.opt.no{animation:wig .45s}
+.opt.hint{animation:glow 1s ease-in-out infinite}
+.opt.dim{opacity:.35}
+@keyframes wig{20%{transform:translateX(-12px) rotate(-3deg)}40%{transform:translateX(12px) rotate(3deg)}60%{transform:translateX(-8px)}80%{transform:translateX(6px)}}
+@keyframes glow{50%{box-shadow:0 8px 0 var(--line),0 0 0 10px #ffcf3f99}}
+/* reward */
+.reward{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center}
+.prize{font-size:min(48vw,210px);line-height:1;animation:pop .6s cubic-bezier(.3,1.6,.5,1),bob 2s ease-in-out .6s infinite}
+.reward .stars{font-size:46px}
+.row{display:flex;gap:26px;margin-top:10px}
+.row .next{animation:none;margin:0}
+.row .again{background:var(--sun);box-shadow:0 7px 0 #e0a800}
+/* chart & stickers */
+.grid{flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:6px 2px 12px;align-content:start}
+.grid button{aspect-ratio:1;border-radius:20px;background:var(--card);box-shadow:0 5px 0 var(--line);font-size:min(10vw,44px);font-weight:800}
+.grid button:active{transform:translateY(4px);box-shadow:0 1px 0 var(--line)}
+.grid .st{font-size:min(13vw,56px);font-weight:400}
+.grid .st.no{opacity:.3;filter:grayscale(1)}
+.grid .st.gold{box-shadow:0 5px 0 #e0a800,0 0 0 4px var(--sun)}
+.ttl{font-size:28px;font-weight:800}
+.over{position:fixed;inset:0;background:#22303f88;display:grid;place-items:center;z-index:5}
+.over .lcard{cursor:pointer}
+/* parent */
+.nav .par{flex:0 0 78px;font-size:15px;color:var(--soft);position:relative;overflow:hidden;line-height:1.2}
+.par.holding::after{content:'';position:absolute;left:0;bottom:0;height:7px;background:var(--coral);animation:fill 1.5s linear forwards}
+@keyframes fill{from{width:0}to{width:100%}}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 12px;flex:none}
+.tabs button{flex:none;border-radius:18px;background:var(--card);padding:8px 14px;font-weight:700;font-size:18px;box-shadow:0 4px 0 var(--line);min-height:44px}
+.tabs .on{background:var(--sun);box-shadow:0 4px 0 #e0a800}
+.note{background:#fff3c4;border-radius:16px;padding:10px 12px;font-size:14px;line-height:1.45;margin:0 0 10px;flex:none}
+.plist{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding-bottom:12px}
+.prow{background:var(--card);border-radius:20px;padding:10px;display:grid;grid-template-columns:minmax(0,1fr) repeat(4,46px);gap:6px;align-items:center}
+.pl b{display:block;font-size:17px}.pl span{display:block;font-size:14px;color:var(--soft)}
+.prow.has .pl b::after{content:' ✓ 已錄';color:#2f9a4c;font-size:13px}
+.pb{height:46px;border-radius:14px;background:var(--sky2);font-size:15px;font-weight:700}
+.pb.rec{background:#ffe1d9;color:#d2401f}
+.pb.recing{background:#ff5a3c;color:#fff;animation:talk .8s ease-in-out infinite}
+.pb:disabled{opacity:.3}
+label.pb{position:relative;display:grid;place-items:center;overflow:hidden;cursor:pointer}
+label.pb input{position:absolute;inset:0;opacity:0;width:100%;height:100%;font-size:16px}
+.tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 10px;flex:none}
+.tools button,.tools label{position:relative;overflow:hidden;border-radius:14px;background:var(--card);box-shadow:0 4px 0 var(--line);min-height:44px;display:grid;place-items:center;font-size:15px;font-weight:700;cursor:pointer;padding:4px}
+.tools .on{background:#d9f5df}
+.tools label input{position:absolute;inset:0;opacity:0;width:100%;height:100%;font-size:16px}
+.msg{border-radius:14px;padding:10px 12px;font-size:15px;font-weight:700;margin:0 0 10px;flex:none}
+.msg.ok{background:#d9f5df;color:#1f6b33}.msg.bad{background:#ffe1d9;color:#a02a10}
+/* confetti */
+.fx{position:fixed;inset:0;pointer-events:none;z-index:9;overflow:hidden}
+.fx span{position:absolute;font-size:30px;animation:fly 1.2s ease-out forwards}
+@keyframes fly{from{transform:translate(0,0) scale(.3) rotate(0);opacity:1}to{transform:translate(var(--x),var(--y)) scale(1.2) rotate(var(--r));opacity:0}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"><div class="start"><h1>注音小探險</h1><p class="sub">載入中…</p></div></div>
+<div class="fx" id="fx"></div>
+<script>
+{
+/* 符號、念的字（只用來發音）、例詞、圖 */
+const D=[
+['ㄅ','玻','爸爸','👨'],['ㄆ','坡','蘋果','🍎'],['ㄇ','摸','貓咪','🐱'],['ㄈ','佛','飛機','✈️'],
+['ㄉ','得','雞蛋','🥚'],['ㄊ','特','兔子','🐰'],['ㄋ','訥','牛奶','🥛'],['ㄌ','勒','老虎','🐯'],
+['ㄍ','哥','狗狗','🐶'],['ㄎ','科','褲子','👖'],['ㄏ','喝','花朵','🌸'],
+['ㄐ','基','小雞','🐥'],['ㄑ','欺','汽車','🚗'],['ㄒ','希','西瓜','🍉'],
+['ㄓ','知','豬','🐷'],['ㄔ','吃','船','⛵'],['ㄕ','詩','獅子','🦁'],['ㄖ','日','肉','🍖'],
+['ㄗ','資','嘴巴','👄'],['ㄘ','疵','草莓','🍓'],['ㄙ','思','雨傘','☂️'],
+['ㄧ','衣','衣服','👕'],['ㄨ','屋','烏龜','🐢'],['ㄩ','迂','魚','🐟'],
+['ㄚ','啊','阿公','👴'],['ㄛ','喔','公雞喔喔叫','🐓'],['ㄜ','鵝','鵝','🦢'],['ㄝ','欸','葉子','🍃'],
+['ㄞ','哀','愛心','❤️'],['ㄟ','欸','杯子','🥤'],['ㄠ','凹','帽子','🧢'],['ㄡ','歐','猴子','🐒'],
+['ㄢ','安','高山','⛰️'],['ㄣ','恩','門','🚪'],['ㄤ','昂','糖果','🍬'],['ㄥ','鞥','蜜蜂','🐝'],['ㄦ','兒','耳朵','👂']
+];
+const G=[[0,1,2,3],[4,5,6,7],[8,9,10],[11,12,13],[14,15,16,17],[18,19,20],[21,22,23],[24,25,26,27],[28,29,30,31],[32,33,34,35,36]];
+const STK=['🦄','🐬','🦋','🐧','🦒','🐼','🐙','🦖','🐳','🦊'];
+const COL=['#ffd36b','#a8e6a1','#ffb3c1','#b9d7ff','#ffc58a','#d7c2ff','#9fe3df','#ffe08a','#c8ef9b','#ffb8a8'];
+const PRAISE=['好棒！','答對了！','你好厲害！','哇，找到了！','太棒了！'];
+const KEY='zhuyin-kid-v1';
+let P={st:Array(G.length).fill(0)};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.st))P.st=G.map((_,i)=>s.st[i]|0)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}};
+const app=document.getElementById('app'),fx=document.getElementById('fx');
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ---------- 聲音 ---------- */
+const SS=window.speechSynthesis;let voice=null;
+const pickVoice=()=>{try{const v=SS.getVoices();voice=v.find(x=>/zh[-_]TW/i.test(x.lang))||v.find(x=>/zh[-_](Hant|HK)/i.test(x.lang))||v.find(x=>/^zh/i.test(x.lang))||null}catch(e){}};
+if(SS){pickVoice();try{SS.addEventListener('voiceschanged',pickVoice)}catch(e){}}
+/* 爸媽錄音：存在這支手機的 IndexedDB，有錄音就播錄音，沒有就用內建語音 */
+const REC=new Map();let idb=null;
+const au=new Audio();au.preload='auto';
+function wavBlob(d,sr){const n=d.length,b=new ArrayBuffer(44+n*2),v=new DataView(b),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);for(let i=0;i<n;i++){const x=Math.max(-1,Math.min(1,d[i]));v.setInt16(44+i*2,x<0?x*32768:x*32767,true)}return new Blob([b],{type:'audio/wav'})}
+function silentUrl(){return URL.createObjectURL(wavBlob(new Float32Array(800),16000))}
+/* 錄音美化：裁掉頭尾空白、濾掉低頻嗡嗡聲和高頻沙沙聲、輕壓縮讓大小聲平均、音量調到一致、頭尾淡入淡出 */
+let AUTO=true;try{AUTO=localStorage.getItem('zhuyin-polish')!=='off'}catch(e){}
+async function polish(blob){
+  const OAC=window.OfflineAudioContext||window.webkitOfflineAudioContext;const ctx=audio();
+  if(!OAC||!ctx)return null;
+  const buf=await blob.arrayBuffer();
+  const src=await new Promise((res,rej)=>{try{const p=ctx.decodeAudioData(buf,res,rej);if(p&&p.then)p.then(res,rej)}catch(e){rej(e)}});
+  const sr=src.sampleRate,n=src.length,chs=src.numberOfChannels,m=new Float32Array(n);
+  for(let c=0;c<chs;c++){const d=src.getChannelData(c);for(let i=0;i<n;i++)m[i]+=d[i]/chs}
+  const w=Math.max(1,Math.round(sr*.01)),rms=[];
+  for(let i=0;i<n;i+=w){let t=0;const e=Math.min(n,i+w);for(let j=i;j<e;j++)t+=m[j]*m[j];rms.push(Math.sqrt(t/(e-i)))}
+  let pk=0;for(const r of rms)if(r>pk)pk=r;
+  if(pk<.003)return null;
+  const th=Math.max(.008,pk*.08);let a=0,b=rms.length-1;while(a<b&&rms[a]<th)a++;while(b>a&&rms[b]<th)b--;
+  const pad=Math.round(sr*.08),st=Math.max(0,a*w-pad),en=Math.min(n,(b+1)*w+pad*2),len=en-st;
+  const out=Math.min(sr,24000),oc=new OAC(1,Math.max(1,Math.ceil(len*out/sr)),out);
+  const ab=oc.createBuffer(1,len,sr);ab.getChannelData(0).set(m.subarray(st,en));
+  const s=oc.createBufferSource();s.buffer=ab;
+  const hp=oc.createBiquadFilter();hp.type='highpass';hp.frequency.value=90;
+  const lp=oc.createBiquadFilter();lp.type='lowpass';lp.frequency.value=Math.min(9000,out/2-500);
+  const cp=oc.createDynamicsCompressor();cp.threshold.value=-26;cp.knee.value=10;cp.ratio.value=3;cp.attack.value=.005;cp.release.value=.15;
+  s.connect(hp);hp.connect(lp);lp.connect(cp);cp.connect(oc.destination);s.start(0);
+  const r=await new Promise((res,rej)=>{try{oc.oncomplete=e=>res(e.renderedBuffer);const p=oc.startRendering();if(p&&p.then)p.then(res,rej)}catch(e){rej(e)}});
+  const d=r.getChannelData(0);let p2=0;for(let i=0;i<d.length;i++){const v=Math.abs(d[i]);if(v>p2)p2=v}
+  const g=p2>0?.89/p2:1,f=Math.round(out*.015);
+  for(let i=0;i<d.length;i++){let k=g;if(i<f)k*=i/f;else if(i>d.length-f)k*=(d.length-i)/f;d[i]*=k}
+  return wavBlob(d,out);
+}
+async function maybePolish(blob){if(!AUTO)return [blob,false];try{const x=await polish(blob);return x?[x,true]:[blob,false]}catch(e){return [blob,false]}}
+function unlockAudio(){try{au.src=silentUrl();au.play().catch(()=>{})}catch(e){}}
+function openDB(){return new Promise(r=>{try{const q=indexedDB.open('zhuyin-rec',1);q.onupgradeneeded=()=>q.result.createObjectStore('r');q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch(e){r(null)}})}
+async function loadRecs(){idb=await openDB();if(!idb)return;await new Promise(res=>{try{const c=idb.transaction('r','readonly').objectStore('r').openCursor();c.onsuccess=()=>{const cur=c.result;if(cur){REC.set(cur.key,URL.createObjectURL(cur.value));cur.continue()}else res()};c.onerror=()=>res()}catch(e){res()}})}
+function putRec(key,blob,onSaveFail){if(REC.has(key))URL.revokeObjectURL(REC.get(key));REC.set(key,URL.createObjectURL(blob));if(!idb){onSaveFail&&onSaveFail();return}try{const tx=idb.transaction('r','readwrite');tx.objectStore('r').put(blob,key);tx.onerror=tx.onabort=()=>{onSaveFail&&onSaveFail()}}catch(e){onSaveFail&&onSaveFail()}}
+function delRec(key){if(REC.has(key))URL.revokeObjectURL(REC.get(key));REC.delete(key);try{idb&&idb.transaction('r','readwrite').objectStore('r').delete(key)}catch(e){}}
+
+let sayId=0;
+function stopAll(){try{au.pause()}catch(e){}try{if(SS&&(SS.speaking||SS.pending))SS.cancel()}catch(e){}}
+function ttsOne(t,id,done){
+  let fin=false;const f=()=>{if(fin)return;fin=true;if(id===sayId)done()};
+  if(!t){f();return}
+  setTimeout(f,t.length*420+1500);
+  if(!SS)return;
+  try{
+    const go=()=>{if(id!==sayId)return;const u=new SpeechSynthesisUtterance(t);u.lang=voice?voice.lang:'zh-TW';if(voice)u.voice=voice;u.rate=.8;u.pitch=1.15;u.onend=f;u.onerror=f;SS.speak(u)};
+    if(SS.speaking||SS.pending){SS.cancel();setTimeout(go,80)}else go();
+  }catch(e){}
+}
+function playUrl(url,id,done){
+  let fin=false;const f=()=>{if(fin)return;fin=true;clearTimeout(tm);if(id===sayId)done()};
+  const tm=setTimeout(f,9000);
+  try{au.onended=f;au.onerror=f;au.src=url;const p=au.play();if(p&&p.catch)p.catch(f)}catch(e){f()}
+}
+/* parts：[[錄音代號, 沒錄音時念的字], ...] 依序播 */
+function talk(parts,cb){
+  const id=++sayId;let i=0;stopAll();talking(true);
+  const next=()=>{if(id!==sayId)return;if(i>=parts.length){talking(false);cb&&cb();return}const [key,text]=parts[i++];const url=key&&REC.get(key);url?playUrl(url,id,next):ttsOne(text,id,next)};
+  next();
+}
+const say=(t,cb)=>talk([[null,t]],cb);
+function talking(on){const e=document.querySelector('.ear');if(e)e.classList.toggle('talk',on)}
+let ac=null;
+function audio(){if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended')ac.resume();return ac}
+function tone(f,t0,d,type,v){const a=audio();if(!a)return;try{const o=a.createOscillator(),g=a.createGain(),n=a.currentTime;o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(0,n+t0);g.gain.linearRampToValueAtTime(v||.15,n+t0+.02);g.gain.exponentialRampToValueAtTime(.001,n+t0+d);o.connect(g);g.connect(a.destination);o.start(n+t0);o.stop(n+t0+d+.05)}catch(e){}}
+const chime=()=>[523,659,784,1047].forEach((f,i)=>tone(f,i*.09,.4,'triangle',.18));
+const boop=()=>{tone(392,0,.18,'sine',.08);tone(330,.13,.25,'sine',.08)};
+const click=()=>tone(880,0,.07,'triangle',.06);
+const fanfare=()=>[523,659,784,659,784,1047].forEach((f,i)=>tone(f,i*.13,.35,'triangle',.18));
+const sound=i=>D[i][1],full=i=>`${D[i][1]}，${D[i][2]}的${D[i][1]}`,kp=i=>['k'+i,full(i)];
+
+function burst(el,n){
+  const r=el?el.getBoundingClientRect():{left:innerWidth/2,top:innerHeight/2,width:0,height:0};
+  const cx=r.left+r.width/2,cy=r.top+r.height/2;
+  for(let k=0;k<(n||18);k++){const s=document.createElement('span');s.textContent=rnd(['⭐','✨','🌟','💛']);s.style.left=cx+'px';s.style.top=cy+'px';const a=Math.random()*6.28,d=90+Math.random()*160;s.style.setProperty('--x',Math.cos(a)*d+'px');s.style.setProperty('--y',Math.sin(a)*d-40+'px');s.style.setProperty('--r',(Math.random()*360-180)+'deg');fx.appendChild(s);setTimeout(()=>s.remove(),1300)}
+}
+
+/* ---------- 圖示 ---------- */
+const I={
+home:'<svg viewBox="0 0 24 24" fill="#ff7a59"><path d="M12 3 2 11.5h3V21h5.5v-6h3v6H19v-9.5h3z"/></svg>',
+ear:'<svg viewBox="0 0 24 24" fill="#22303f"><path d="M4 9v6h4l5 4.5V4.5L8 9z"/><path d="M15.5 8.5a4.5 4.5 0 0 1 0 7" stroke="#22303f" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M18 6a8 8 0 0 1 0 12" stroke="#22303f" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>',
+play:'<svg viewBox="0 0 24 24" fill="#fff"><path d="M7 4.5v15l12.5-7.5z"/></svg>',
+again:'<svg viewBox="0 0 24 24" fill="none" stroke="#22303f" stroke-width="3" stroke-linecap="round"><path d="M19 12a7 7 0 1 1-2.1-5"/><path d="M19 4v4.5h-4.5" stroke-linejoin="round"/></svg>'
+};
+const stars=(n,max)=>Array.from({length:max||2},(_,k)=>`<span class="${k<n?'':'off'}">⭐</span>`).join('');
+
+/* ---------- 畫面 ---------- */
+let S=null;
+function showStart(){
+  app.innerHTML=`<div class="start"><h1>注音小探險</h1><div class="big3">ㄅㄆㄇ</div><button class="sunbtn" data-a="go" aria-label="開始">${I.play.replace('#fff','#ff7a59')}</button><p class="sub">點太陽開始</p></div>`;
+}
+function showMap(){
+  S=null;
+  app.innerHTML=`<h1>注音小探險</h1><p class="sub">選一座小島</p>
+  <div class="map">${G.map((g,i)=>`<button class="isle" style="--c:${COL[i]}" data-a="lv" data-i="${i}" aria-label="第${i+1}島 ${g.map(k=>D[k][0]).join('')}"><span class="em">${D[g[0]][3]}</span><b>${g.map(k=>D[k][0]).join('')}</b><span class="stars">${stars(P.st[i])}</span></button>`).join('')}</div>
+  <div class="nav"><button data-a="stk"><span class="em">🦄</span>貼紙本</button><button data-a="chart"><span class="em">🔤</span>注音表</button><button class="par" data-a="par" aria-label="家長，按住兩秒">家長<br>按住</button></div>
+  <p class="tip">聲音用手機內建語音念；沒聲音請檢查靜音鍵和音量</p>`;
+}
+function startLevel(li){
+  const g=G[li],mode=P.st[li]>=1?'sym':'pic';
+  const len=g.length>=4?8:6;let seq=[];
+  while(seq.length<len){for(const k of shuf(g)){if(seq.length<len&&seq[seq.length-1]!==k)seq.push(k)}}
+  const nb=G[(li+1)%G.length];
+  const rounds=seq.map((t,r)=>{const n=r<3?2:3;let pool=shuf(g.filter(k=>k!==t));if(pool.length<n-1)pool=pool.concat(shuf(nb));return shuf([t,...pool.slice(0,n-1)])});
+  S={li,mode,seq,rounds,r:0,learn:0,wrong:0,busy:false};
+  mode==='pic'?showLearn():showRound();
+}
+function topBar(mid){return `<div class="top"><button class="icon" data-a="home" aria-label="回地圖">${I.home}</button><div class="dots">${mid||''}</div><button class="icon" data-a="replay" aria-label="再聽一次">${I.ear}</button></div>`}
+function showLearn(){
+  const g=G[S.li],k=g[S.learn];
+  app.innerHTML=`${topBar(g.map((_,j)=>`<i class="${j<=S.learn?'on':''}"></i>`).join(''))}
+  <div class="learn"><button class="lcard" data-a="replay" aria-label="${D[k][0]} ${D[k][2]}"><span class="sym">${D[k][0]}</span><span class="em">${D[k][3]}</span><span class="word">${D[k][2]}</span></button>
+  <button class="next" data-a="lnext" aria-label="下一個">${I.play}</button></div>`;
+  talk([kp(k)]);
+}
+function promptParts(){const t=S.seq[S.r],txt=S.mode==='pic'?`${D[t][2]}的${sound(t)}，在哪裡？`:`${sound(t)}，${sound(t)}，在哪裡？`;if(REC.has('q'+t))return [['q'+t,txt]];if(REC.has('k'+t))return [['k'+t,txt]];return [[null,txt]]}
+function showRound(){
+  const opts=S.rounds[S.r];S.wrong=0;S.busy=false;
+  app.innerHTML=`${topBar(S.seq.map((_,j)=>`<i class="${j<S.r?'on':''}"></i>`).join(''))}
+  <div class="ask"><button class="ear" data-a="replay" aria-label="再聽一次">${I.ear}</button></div>
+  <div class="opts n${opts.length}">${opts.map(k=>`<button class="opt ${S.mode==='sym'?'hide':''}" data-a="pick" data-k="${k}" aria-label="${D[k][0]}"><span class="sym">${D[k][0]}</span><span class="em">${D[k][3]}</span></button>`).join('')}</div>`;
+  setTimeout(()=>{if(S&&!S.busy)talk(promptParts())},350);
+}
+function pick(btn){
+  if(!S||S.busy)return;
+  const k=+btn.dataset.k,t=S.seq[S.r];
+  if(k===t){
+    S.busy=true;btn.classList.add('yes');btn.classList.remove('hint');
+    app.querySelectorAll('.opt').forEach(b=>{if(b!==btn)b.classList.add('dim')});
+    const d=app.querySelectorAll('.dots i')[S.r];if(d)d.classList.add('on');
+    chime();burst(btn);
+    const r=S.r;
+    const pr=PRAISE.map((_,j)=>'p'+j).filter(x=>REC.has(x));
+    talk([pr.length?[rnd(pr),'']:[null,rnd(PRAISE)],kp(t)],()=>{if(!S||S.r!==r)return;S.r++;S.r>=S.seq.length?finish():showRound()});
+  }else{
+    btn.classList.remove('no');void btn.offsetWidth;btn.classList.add('no');boop();S.wrong++;
+    if(S.wrong>=2){const c=app.querySelector(`.opt[data-k="${t}"]`);if(c)c.classList.add('hint')}
+    talk([['retry','再找找看'],...promptParts()]);
+  }
+}
+function finish(){
+  const li=S.li,earned=S.mode==='pic'?1:2;P.st[li]=Math.max(P.st[li],earned);save();
+  app.innerHTML=`<div class="reward"><div class="prize">${STK[li]}</div><div class="stars">${stars(P.st[li])}</div>
+  <div class="row"><button class="next again" data-a="again" aria-label="再玩一次">${I.again}</button><button class="next" data-a="home" aria-label="回地圖">${I.play}</button></div></div>`;
+  fanfare();burst(app.querySelector('.prize'),30);
+  talk([['sticker',earned===2?'太厲害了！你拿到兩顆星星！':'好棒！你拿到一張貼紙！']]);
+  S={li,done:true};
+}
+function showChart(){
+  S=null;
+  app.innerHTML=`<div class="top"><button class="icon" data-a="home" aria-label="回地圖">${I.home}</button><span class="ttl">注音表</span><span style="width:60px"></span></div>
+  <div class="grid">${D.map((d,k)=>`<button data-a="ch" data-k="${k}" aria-label="${d[0]}">${d[0]}</button>`).join('')}</div>`;
+}
+function showStickers(){
+  S=null;
+  app.innerHTML=`<div class="top"><button class="icon" data-a="home" aria-label="回地圖">${I.home}</button><span class="ttl">貼紙本</span><span style="width:60px"></span></div>
+  <div class="grid">${STK.map((s,i)=>`<button class="st ${P.st[i]?'':'no'} ${P.st[i]>=2?'gold':''}" data-a="sk" data-i="${i}" aria-label="第${i+1}島的貼紙">${P.st[i]?s:'❔'}</button>`).join('')}</div>
+  <p class="tip">每座小島過一次拿貼紙，再過一次（只看符號）貼紙變金框</p>`;
+}
+function popCard(k){
+  const o=document.createElement('div');o.className='over';o.dataset.a='close';
+  o.innerHTML=`<div class="lcard" data-a="close"><span class="sym">${D[k][0]}</span><span class="em">${D[k][3]}</span><span class="word">${D[k][2]}</span></div>`;
+  document.body.appendChild(o);talk([kp(k)]);
+}
+
+/* ---------- 家長：錄音 ---------- */
+const SLOTS=[['start','開始時','我們一起來玩注音吧！'],['p0','答對 1','好棒！'],['p1','答對 2','答對了！'],['p2','答對 3','你好厲害！'],['p3','答對 4','哇，找到了！'],['p4','答對 5','太棒了！'],['retry','答錯時','再找找看'],['sticker','過關時','好棒！你拿到一張貼紙！'],
+  ...D.flatMap((d,k)=>[['k'+k,d[0]+' 念法',`${d[0]}，${d[2]}的${d[0]}`],['q'+k,d[0]+' 問題',`${d[2]}的${d[0]}在哪裡？`]])];
+let ptab=0,micStream=null,recNow=null,pmsg=null;
+let micBlocked=!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder);
+try{if(document.featurePolicy&&!document.featurePolicy.allowsFeature('microphone'))micBlocked=true}catch(e){}
+function slotsOf(t){return t===0?SLOTS.slice(0,8):G[t-1].flatMap(k=>SLOTS.filter(x=>x[0]==='k'+k||x[0]==='q'+k))}
+function showParent(){
+  S=null;const old=app.querySelector('.plist'),sc=old?old.scrollTop:0;
+  const note=micBlocked
+    ?'這個頁面在 Claude 裡用不了麥克風，所以「錄」按不了。可以改用 iPhone 的「語音備忘錄」：<br>1. 錄好後點那段錄音，按「⋯」<br>2. 選「分享」→「儲存到檔案」→「我的 iPhone」→ 儲存<br>3. 回這裡按那一句的「檔案」→「瀏覽」，找到它放進來<br>語音備忘錄沒先存到「檔案」，這裡會找不到。放到獨立網址（例如 GitHub Pages）或包成 App，就能直接按「錄」。'
+    :'按「錄」開始說，說完再按一次停（最長 7 秒）。錄好的聲音只存在這支手機，遊戲會先播你的聲音，沒錄的用手機語音。';
+  app.innerHTML=`<div class="top"><button class="icon" data-a="home" aria-label="回地圖">${I.home}</button><span class="ttl">爸媽錄音</span><span style="width:60px"></span></div>
+  <p class="note">${note}${idb?'':'<br>這支手機不能保存錄音，關掉頁面就會消失。'}${ptab===0?'<br>答對時會隨機播一句鼓勵，接著播那個注音的念法。':''}</p>
+  <div class="tools"><button data-a="exp">匯出全部錄音</button><label>匯入錄音包<input type="file" data-pack="1" aria-label="選錄音包"></label><button data-a="polall">美化已存的</button><button data-a="auto" class="${AUTO?'on':''}">自動美化：${AUTO?'開':'關'}</button></div>
+  ${pmsg?`<p class="msg ${pmsg[0]}">${pmsg[1]}</p>`:''}<div class="tabs">${['鼓勵',...G.map(g=>g.map(k=>D[k][0]).join(''))].map((t,i)=>`<button class="${i===ptab?'on':''}" data-a="ptab" data-i="${i}">${t}</button>`).join('')}</div>
+  <div class="plist">${slotsOf(ptab).map(([key,lab,txt])=>{const has=REC.has(key),ing=recNow&&recNow.key===key;return `<div class="prow ${has?'has':''}"><div class="pl"><b>${lab}</b><span>說：${txt}</span></div>
+  <button class="pb rec ${ing?'recing':''}" data-a="rec" data-k="${key}" ${micBlocked?'disabled':''}>${ing?'停':'錄'}</button>
+  <button class="pb" data-a="pplay" data-k="${key}" ${has?'':'disabled'} aria-label="播放">▶</button>
+  <button class="pb" data-a="pdel" data-k="${key}" ${has?'':'disabled'}>刪</button>
+  <label class="pb">檔案<input type="file" data-k="${key}" aria-label="選錄音檔"></label></div>`}).join('')}</div>`;
+  const nl=app.querySelector('.plist');if(nl)nl.scrollTop=sc;
+}
+async function recToggle(key){
+  if(recNow){stopRec();return}
+  if(micBlocked){showParent();return}
+  stopAll();
+  try{if(!micStream)micStream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){micBlocked=true;showParent();return}
+  let mr;try{mr=new MediaRecorder(micStream)}catch(e){micBlocked=true;showParent();return}
+  const ch=[];mr.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};
+  mr.onstop=async()=>{if(recNow&&recNow.mr===mr)recNow=null;if(ch.length){const [bb,pol]=await maybePolish(new Blob(ch,{type:mr.mimeType||ch[0].type||'audio/mp4'}));putRec(key,bb);pmsg=['ok','錄好「'+labOf(key)+'」了'+(pol?'（已美化）':'')+'，按 ▶ 聽聽看。']}else pmsg=['bad','沒錄到聲音，再試一次。'];if(app.querySelector('.plist'))showParent()};
+  try{mr.start()}catch(e){micBlocked=true;showParent();return}
+  recNow={key,mr,tm:setTimeout(stopRec,7000)};showParent();
+}
+function stopRec(){if(!recNow)return;clearTimeout(recNow.tm);try{if(recNow.mr.state!=='inactive')recNow.mr.stop();else recNow=null}catch(e){recNow=null}}
+function closeMic(){stopRec();if(micStream){try{micStream.getTracks().forEach(t=>t.stop())}catch(e){}micStream=null}}
+const labOf=k=>{const x=SLOTS.find(z=>z[0]===k);return x?x[1]:k};
+function setMsg(kind,t){pmsg=[kind,t];if(app.querySelector('.plist'))showParent()}
+let DL=null;try{if(window.claude&&window.claude.use)window.claude.use('downloads').then(x=>{DL=x}).catch(()=>{})}catch(e){}
+const b64=bl=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]||'');r.onerror=rej;r.readAsDataURL(bl)});
+const recBlob=async k=>(await fetch(REC.get(k))).blob();
+async function exportAll(){
+  const keys=[...REC.keys()].filter(k=>SLOTS.some(z=>z[0]===k));
+  if(!keys.length){setMsg('bad','還沒有錄音可以匯出。');return}
+  setMsg('ok','打包中…');
+  const items={};
+  try{for(const k of keys){const bl=await recBlob(k);items[k]={type:bl.type||'audio/wav',data:await b64(bl)}}}catch(e){setMsg('bad','打包失敗，請再試一次。');return}
+  const d=new Date(),name=`注音小探險錄音包 ${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}.json`;
+  const blob=new Blob([JSON.stringify({app:'zhuyin-kid',v:1,count:keys.length,items})],{type:'application/json'});
+  if(DL){try{await DL.save({filename:name,data:blob});setMsg('ok','已匯出 '+keys.length+' 句錄音。到新網址按「匯入錄音包」選這個檔就能搬過去。')}catch(e){setMsg('bad',e&&e.code==='declined'?'取消了匯出。':'這裡存不了檔案（'+(e&&e.code||'錯誤')+'）。')}return}
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setMsg('ok','已匯出 '+keys.length+' 句錄音（看下載或「檔案」App）。')}catch(e){setMsg('bad','這裡存不了檔案。')}
+}
+async function importPack(f){
+  if(!f){setMsg('bad','沒有選到錄音包。');return}
+  let j;try{j=JSON.parse(await f.text())}catch(e){setMsg('bad','這不是錄音包（要選「注音小探險錄音包」那個 .json 檔）。');return}
+  if(!j||j.app!=='zhuyin-kid'||!j.items||typeof j.items!=='object'){setMsg('bad','這不是注音小探險的錄音包。');return}
+  let c=0;
+  for(const [k,v] of Object.entries(j.items)){
+    if(!SLOTS.some(z=>z[0]===k)||!v||typeof v.data!=='string')continue;
+    try{const bin=atob(v.data),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);const t=/^audio\/[\w.+-]+$/.test(v.type)?v.type:'audio/wav';putRec(k,new Blob([u],{type:t}));c++}catch(e){}
+  }
+  setMsg(c?'ok':'bad',c?'已匯入 '+c+' 句錄音。':'錄音包裡沒有能用的錄音。');
+}
+async function polishAll(){
+  const keys=[...REC.keys()];if(!keys.length){setMsg('bad','還沒有錄音。');return}
+  let c=0;for(let i=0;i<keys.length;i++){setMsg('ok','美化中… '+(i+1)+'/'+keys.length);try{const x=await polish(await recBlob(keys[i]));if(x){putRec(keys[i],x);c++}}catch(e){}}
+  setMsg('ok','美化好 '+c+' 句，按 ▶ 聽聽看。');
+}
+document.addEventListener('change',async e=>{
+  const inp=e.target;if(!inp||inp.type!=='file')return;
+  if(inp.dataset.pack){importPack(inp.files&&inp.files[0]);inp.value='';return}
+  if(!inp.dataset.k)return;
+  const key=inp.dataset.k,f=inp.files&&inp.files[0];
+  if(!f){setMsg('bad','沒有選到檔案，再按一次「檔案」試試。');return}
+  if(f.size>15e6){setMsg('bad','這個檔案太大了，請錄短一點（幾秒就好）。');return}
+  let blob;
+  try{const buf=await f.arrayBuffer();blob=new Blob([buf],{type:f.type||'audio/mp4'})}catch(err){setMsg('bad','讀不到這個檔案（'+(err&&err.name||'錯誤')+'）。可以換用「檔案」App 裡的檔案再試。');return}
+  const ok=await new Promise(r=>{const a=new Audio(),u=URL.createObjectURL(blob);let d=false;const fin=v=>{if(d)return;d=true;URL.revokeObjectURL(u);r(v)};a.preload='metadata';a.onloadedmetadata=()=>fin(true);a.oncanplay=()=>fin(true);a.onerror=()=>fin(false);setTimeout(()=>fin(true),4000);a.src=u;try{a.load()}catch(x){}});
+  if(!ok){setMsg('bad','「'+(f.name||'這個檔案')+'」不是手機放得出來的聲音檔，請選語音備忘錄存的那個（檔名結尾 .m4a）。');return}
+  if(AUTO)setMsg('ok','整理音質中…');
+  const [bb,pol]=await maybePolish(blob);
+  let saveFail=false;const tag=pol?'（已美化）':'';
+  putRec(key,bb,()=>{saveFail=true;setMsg('ok','已放進「'+labOf(key)+'」'+tag+'，可以按 ▶ 聽。不過這支手機存不住錄音，關掉頁面就會消失。')});
+  if(!saveFail)setMsg('ok','已放進「'+labOf(key)+'」'+tag+'，按 ▶ 聽聽看。');
+});
+let holdT=null;
+document.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-a="par"]');if(!b)return;b.classList.add('holding');clearTimeout(holdT);holdT=setTimeout(()=>{holdT=null;click();pmsg=null;showParent()},1500)});
+const cancelHold=()=>{if(holdT){clearTimeout(holdT);holdT=null}document.querySelectorAll('.holding').forEach(x=>x.classList.remove('holding'))};
+document.addEventListener('pointerup',cancelHold);document.addEventListener('pointercancel',cancelHold);
+document.addEventListener('contextmenu',e=>{if(e.target.closest('[data-a="par"]'))e.preventDefault()});
+
+/* ---------- 點擊 ---------- */
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]');if(!b)return;audio();
+  const a=b.dataset.a;
+  if(a==='close'){document.querySelectorAll('.over').forEach(o=>o.remove());return}
+  if(a==='go'){click();unlockAudio();talk([['start','我們一起來玩注音吧！']]);showMap()}
+  else if(a==='home'){click();closeMic();showMap()}
+  else if(a==='lv'){click();startLevel(+b.dataset.i)}
+  else if(a==='again'){click();startLevel(S.li)}
+  else if(a==='replay'){if(!S||S.done)return;if(S.r!==undefined&&S.mode&&app.querySelector('.opts')){if(!S.busy)talk(promptParts())}else talk([kp(G[S.li][S.learn])])}
+  else if(a==='lnext'){click();S.learn++;S.learn>=G[S.li].length?showRound():showLearn()}
+  else if(a==='pick')pick(b);
+  else if(a==='par'){}
+  else if(a==='exp'){if(!recNow)exportAll()}
+  else if(a==='polall'){if(!recNow)polishAll()}
+  else if(a==='auto'){AUTO=!AUTO;try{localStorage.setItem('zhuyin-polish',AUTO?'on':'off')}catch(e){}showParent()}
+  else if(a==='ptab'){ptab=+b.dataset.i;pmsg=null;showParent();const p=app.querySelector('.plist');if(p)p.scrollTop=0}
+  else if(a==='rec')recToggle(b.dataset.k);
+  else if(a==='pplay'){if(!recNow)talk([[b.dataset.k,'']])}
+  else if(a==='pdel'){delRec(b.dataset.k);showParent()}
+  else if(a==='chart'){click();showChart()}
+  else if(a==='stk'){click();showStickers()}
+  else if(a==='ch'){click();burst(b,8);popCard(+b.dataset.k)}
+  else if(a==='sk'){const i=+b.dataset.i;if(P.st[i]){burst(b,12);say('這是你的貼紙！')}else say('再去小島玩，就會拿到喔！')}
+});
+loadRecs();
+showStart();
+}
+</script>
+</body>
+</html>
