@@ -153,6 +153,13 @@ label.pb input{position:absolute;inset:0;opacity:0;width:100%;height:100%;font-s
 .tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 10px;flex:none}
 .tools button,.tools label{position:relative;overflow:hidden;border-radius:14px;background:var(--card);box-shadow:0 4px 0 var(--line);min-height:44px;display:grid;place-items:center;font-size:15px;font-weight:700;cursor:pointer;padding:4px}
 .tools .on{background:#d9f5df}
+.tools .span2{grid-column:1/-1}
+.sform{display:grid;gap:8px;margin:0 0 10px}
+.sform label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--soft);font-weight:700}
+.sform input,.sform select{font:inherit;font-size:17px;color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:8px 10px;background:#fff}
+.srow{display:grid;grid-template-columns:44px 1fr 56px 64px;gap:8px;align-items:center}
+.srow .sy{font-size:28px;text-align:center}
+.srow input{font:inherit;font-size:20px;border:2px solid var(--line);border-radius:12px;padding:6px 8px;min-width:0}
 .tools label input{position:absolute;inset:0;opacity:0;width:100%;height:100%;font-size:16px}
 .msg{border-radius:14px;padding:10px 12px;font-size:15px;font-weight:700;margin:0 0 10px;flex:none}
 .msg.ok{background:#d9f5df;color:#1f6b33}.msg.bad{background:#ffe1d9;color:#a02a10}
@@ -212,7 +219,7 @@ const G=[[0,1,2,3],[4,5,6,7],[8,9,10],[11,12,13],[14,15,16,17],[18,19,20],[21,22
 const STK=['🦄','🐬','🦋','🐧','🦒','🐼','🐙','🦖','🐳','🦊'];
 const COL=['#ffd36b','#a8e6a1','#ffb3c1','#b9d7ff','#ffc58a','#d7c2ff','#9fe3df','#ffe08a','#c8ef9b','#ffb8a8'];
 const PRAISE=['好棒！','答對了！','你好厲害！','哇，找到了！','太棒了！'];
-const KEY='zhuyin-kid-v1',VER='12/20 03:25';
+const KEY='zhuyin-kid-v1',VER='12/20 03:40';
 let P={st:Array(G.length).fill(0)};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.st))P.st=G.map((_,i)=>s.st[i]|0)}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}};
@@ -294,7 +301,7 @@ function playUrl(url,id,done){
 /* parts：[[錄音代號, 沒錄音時念的字], ...] 依序播 */
 function talk(parts,cb){
   const id=++sayId;let i=0;stopAll();talking(true);
-  const next=()=>{if(id!==sayId)return;if(i>=parts.length){talking(false);cb&&cb();return}const [key,text]=parts[i++];const url=key&&REC.get(key);url?playUrl(url,id,next):ttsOne(text,id,next)};
+  const next=()=>{if(id!==sayId)return;if(i>=parts.length){talking(false);cb&&cb();return}const [key,text]=parts[i++];const url=key&&REC.get(key);if(url){playUrl(url,id,next);return}const m=key&&/^k(\d+)/.exec(key),su=m&&REC.get('std'+m[1]);if(su){const n=+m[1];playUrl(su,id,()=>{if(id===sayId)ttsOne(wordOf('k'+n+vk(n)),id,next)});return}ttsOne(text,id,next)};
   next();
 }
 const say=(t,cb)=>talk([[null,t]],cb);
@@ -411,7 +418,7 @@ function showLearn(){
   <button class="next" data-a="lnext" aria-label="下一個">${I.play}</button></div>`;
   talk([kp(k)]);
 }
-function promptParts(){const t=S.seq[S.r],txt=S.mode==='pic'?`${D[t][2]}的${sound(t)}，在哪裡？`:`${sound(t)}，${sound(t)}，在哪裡？`;if(REC.has('q'+t+vk(t)))return [['q'+t+vk(t),txt]];if(REC.has('k'+t+vk(t)))return [['k'+t+vk(t),txt]];return [[null,txt]]}
+function promptParts(){const t=S.seq[S.r],txt=S.mode==='pic'?`${D[t][2]}的${sound(t)}，在哪裡？`:`${sound(t)}，${sound(t)}，在哪裡？`;if(REC.has('q'+t+vk(t)))return [['q'+t+vk(t),txt]];if(REC.has('k'+t+vk(t)))return [['k'+t+vk(t),txt]];const sk='std'+t;if(REC.has(sk))return S.mode==='pic'?[[null,wordOf('k'+t+vk(t))+'的'],[sk,''],[null,'在哪裡？']]:[[sk,''],[sk,''],[null,'在哪裡？']];return [[null,txt]]}
 function showRound(){
   const opts=S.rounds[S.r];S.wrong=0;S.busy=false;
   app.innerHTML=`${topBar(S.seq.map((_,j)=>`<i class="${j<S.r?'on':''}"></i>`).join(''))}
@@ -492,7 +499,7 @@ function showParent(){
     :'每座島的注音可以換成家裡的照片（按「換圖」）。<br>按「錄」開始說，說完再按一次停（最長 7 秒）。錄好的聲音只存在這支手機，遊戲會先播你的聲音，沒錄的用手機語音。';
   app.innerHTML=`<div class="top"><button class="icon" data-a="home" aria-label="回地圖">${I.home}</button><span class="ttl">爸媽設定</span><span style="width:60px"></span></div>
   <p class="note">${note}${idb?'':'<br>這支手機不能保存錄音，關掉頁面就會消失。'}${ptab===0?'<br>答對時會隨機播一句鼓勵，接著播那個注音的念法。':''}${anyStale()?'<br><b style="color:#e53920">有紅點的分頁裡有要重錄的句子。</b>':''}</p>
-  <div class="tools"><button data-a="exp">匯出全部錄音</button><label>匯入錄音包<input type="file" data-pack="1" aria-label="選錄音包"></label><button data-a="polall">美化已存的</button><button data-a="auto" class="${AUTO?'on':''}">自動美化：${AUTO?'開':'關'}</button></div>
+  <div class="tools"><button data-a="exp">匯出全部錄音</button><label>匯入錄音包<input type="file" data-pack="1" aria-label="選錄音包"></label><button data-a="polall">美化已存的</button><button data-a="auto" class="${AUTO?'on':''}">自動美化：${AUTO?'開':'關'}</button><button data-a="std" class="span2">標準念法（${stdCount()}/37）</button></div>
   ${pmsg?`<p class="msg ${pmsg[0]}">${pmsg[1]}</p>`:''}<div class="tabs">${['鼓勵',...G.map(g=>g.map(k=>D[k][0]).join(''))].map((t,i)=>`<button class="${i===ptab?'on':''}" data-a="ptab" data-i="${i}">${t}${i>0&&G[i-1].some(kStale)?'<span class="dot"></span>':''}</button>`).join('')}</div>
   <div class="plist">${ptab===0?slotsOf(0).map(prow).join(''):G[ptab-1].map(grpHtml).join('')}</div>`;
   const nl=app.querySelector('.plist');if(nl)nl.scrollTop=sc;
@@ -562,6 +569,7 @@ async function exportAll(){
 async function importPack(f){
   if(!f){setMsg('bad','沒有選到錄音包。');return}
   let j;try{j=JSON.parse(await f.text())}catch(e){setMsg('bad','這不是錄音包（要選「注音小探險錄音包」那個 .json 檔）。');return}
+  if(j&&j.app==='zhuyin-std'&&j.items&&typeof j.items==='object'){let c=0;for(const [k,v] of Object.entries(j.items)){const m=/^std(\d+)$/.exec(k);if(!m||+m[1]>=D.length||!v||typeof v.data!=='string')continue;try{const bin=atob(v.data),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);putRec(k,new Blob([u],{type:'audio/wav'}));TPL.delete(+m[1]);c++}catch(e){}}setMsg(c?'ok':'bad',c?'已匯入 '+c+' 個標準念法。':'標準音包裡沒有能用的聲音。');return}
   if(!j||j.app!=='zhuyin-kid'||!j.items||typeof j.items!=='object'){setMsg('bad','這不是注音小探險的錄音包。');return}
   let c=0;
   if(j.vars&&typeof j.vars==='object'){for(const [k,v] of Object.entries(j.vars)){const n=+k;if(!(n>=0&&n<D.length)||!v||!Array.isArray(v.list))continue;const list=v.list.filter(x=>x&&/^[a-z0-9]{1,8}$/.test(x.id)&&x.id!=='0'&&cleanW(x.w)).slice(0,10).map(x=>({id:x.id,w:cleanW(x.w),z:cleanZ(x.z)}));if(list.length){VARS[n]={list,mode:v.mode==='rot'?'rot':'pick',sel:/^[a-z0-9]{1,8}$/.test(v.sel)?v.sel:list[list.length-1].id};c++}}}
@@ -573,6 +581,65 @@ async function importPack(f){
   }
   setMsg(c?'ok':'bad',c?'已匯入 '+c+' 個錄音、照片和例詞。':'錄音包裡沒有能用的錄音。');
   setMsg(c?'ok':'bad',c?'已匯入 '+c+' 個錄音、照片和例詞。':'錄音包裡沒有能用的錄音。');
+}
+/* ---------- 標準念法：用家長自己的微軟語音金鑰，在這支手機產生 37 個單音 ----------
+   金鑰只放在這個頁面的記憶體裡，不存檔、不上傳到別處，關掉頁面就沒了。 */
+const STDPH0=['ㄅㄛ','ㄆㄛ','ㄇㄛ','ㄈㄛ','ㄉㄜ','ㄊㄜ','ㄋㄜ','ㄌㄜ','ㄍㄜ','ㄎㄜ','ㄏㄜ','ㄐㄧ','ㄑㄧ','ㄒㄧ','ㄓ','ㄔ','ㄕ','ㄖˋ','ㄗ','ㄘ','ㄙ','ㄧ','ㄨ','ㄩ','ㄚ','ㄛ','ㄜ','ㄝ','ㄞ','ㄟ','ㄠ','ㄡ','ㄢ','ㄣ','ㄤ','ㄥ','ㄦ'];
+const STDV=[['zh-TW-HsiaoChenNeural','曉臻（女聲）'],['zh-TW-HsiaoYuNeural','曉雨（女聲）'],['zh-TW-YunJheNeural','雲哲（男聲）']];
+let STDPH={};try{STDPH=JSON.parse(localStorage.getItem('zhuyin-stdph'))||{}}catch(e){}
+let STDKEY='',STDREG='eastasia',STDVO=STDV[0][0],stdMsg=null,stdBusy=false;
+try{STDREG=localStorage.getItem('zhuyin-stdreg')||'eastasia';STDVO=localStorage.getItem('zhuyin-stdvo')||STDV[0][0]}catch(e){}
+const stdPh=k=>STDPH[k]||STDPH0[k];
+const xesc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'})[c]);
+const stdCount=()=>D.filter((_,k)=>REC.has('std'+k)).length;
+function stdRead(){const o=app.querySelector('.stdp');if(!o)return;const ki=o.querySelector('#skey'),ri=o.querySelector('#sreg'),vi=o.querySelector('#svo');
+  if(ki&&ki.value.trim())STDKEY=ki.value.trim();if(ri)STDREG=(ri.value.trim().toLowerCase().replace(/[^a-z0-9]/g,'')||'eastasia');if(vi)STDVO=vi.value;
+  o.querySelectorAll('input[data-ph]').forEach(i=>{const k=+i.dataset.ph,v=i.value.replace(/[^\u3105-\u3129ˊˇˋ˙]/g,'').slice(0,6);if(v&&v!==STDPH0[k])STDPH[k]=v;else delete STDPH[k]});
+  try{localStorage.setItem('zhuyin-stdreg',STDREG);localStorage.setItem('zhuyin-stdvo',STDVO);localStorage.setItem('zhuyin-stdph',JSON.stringify(STDPH))}catch(e){}}
+function showStd(){
+  S=null;const old=app.querySelector('.plist'),sc=old?old.scrollTop:0,n=stdCount();
+  app.innerHTML=`<div class="top"><button class="icon" data-a="stdback" aria-label="回爸媽設定">${I.home}</button><span class="ttl">標準念法</span><span style="width:60px"></span></div>
+  <div class="stdp"><p class="note">用你自己的微軟語音服務，幫 37 個注音各產生一個標準念法。爸媽有錄「念法」就先用爸媽的，沒錄的才用標準念法；念念看也會拿它來比對。<br>金鑰只放在這次打開的頁面裡，不會存起來，關掉就要重貼。</p>
+  <div class="sform"><label>語音金鑰<input id="skey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${STDKEY?'已貼上（重貼可換）':'貼上金鑰 1 或金鑰 2'}"></label>
+  <label>地區<input id="sreg" autocomplete="off" autocapitalize="off" spellcheck="false" value="${xesc(STDREG)}"></label>
+  <label>聲音<select id="svo">${STDV.map(v=>`<option value="${v[0]}" ${v[0]===STDVO?'selected':''}>${v[1]}</option>`).join('')}</select></label></div>
+  <div class="tools"><button data-a="stdgen" ${stdBusy?'disabled':''}>${n?'重新產生全部':'產生全部 37 個'}</button><button data-a="stdexp">匯出標準音包</button></div>
+  ${stdMsg?`<p class="msg ${stdMsg[0]}">${stdMsg[1]}</p>`:''}
+  <div class="plist">${D.map((d,k)=>`<div class="prow srow"><b class="sy">${d[0]}</b><input data-ph="${k}" value="${xesc(stdPh(k))}" aria-label="${d[0]} 的念法注音" autocomplete="off"><button class="pb" data-a="stdplay" data-k="${k}" ${REC.has('std'+k)?'':'disabled'}>▶</button><button class="pb" data-a="stdone" data-k="${k}" ${stdBusy?'disabled':''}>${REC.has('std'+k)?'重做':'產生'}</button></div>`).join('')}
+  <button class="pb wide" data-a="stddel" ${n?'':'disabled'} style="margin:10px auto;display:block">刪掉全部標準念法</button></div></div>`;
+  const nl=app.querySelector('.plist');if(nl)nl.scrollTop=sc;
+  app.insertAdjacentHTML('beforeend','<p class="ver">版本 '+VER+'</p>');
+}
+function stdSet(kind,t){stdMsg=[kind,t];if(app.querySelector('.stdp'))showStd()}
+async function stdTts(k){
+  const ssml=`<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="zh-TW"><voice name="${xesc(STDVO)}"><prosody rate="-10%"><phoneme alphabet="sapi" ph="${xesc(stdPh(k))}">${xesc(D[k][1])}</phoneme></prosody></voice></speak>`;
+  let r;try{r=await fetch('https://'+STDREG+'.tts.speech.microsoft.com/cognitiveservices/v1',{method:'POST',headers:{'Ocp-Apim-Subscription-Key':STDKEY,'Content-Type':'application/ssml+xml','X-Microsoft-OutputFormat':'riff-24khz-16bit-mono-pcm'},body:ssml})}
+  catch(e){throw new Error('net')}
+  if(r.status===401||r.status===403)throw new Error('key');
+  if(r.status===429)throw new Error('busy');
+  if(r.status===400)throw new Error('ph');
+  if(!r.ok)throw new Error('http'+r.status);
+  const raw=await r.blob();if(raw.size<200)throw new Error('empty');
+  let out=raw;try{const p=await polish(raw);if(p)out=p}catch(e){}
+  return out;
+}
+const stdWhy=e=>{const m=e&&e.message;return m==='key'?'金鑰或地區不對（地區要跟微軟頁面上寫的一樣，例如 eastasia）。':m==='net'?'連不到微軟（可能是地區打錯，或這個網址不允許連線）。':m==='busy'?'微軟說太快了，等一下再按。':m==='ph'?'這個念法的注音微軟看不懂，改一下再試。':'微軟回了錯誤（'+(m||'不明')+'）。'};
+async function stdMake(list){
+  stdRead();if(!STDKEY){stdSet('bad','先貼上語音金鑰。');return}
+  stdBusy=true;let ok=0,fail=null;
+  for(let i=0;i<list.length;i++){const k=list[i];stdSet('ok','產生中… '+(i+1)+'/'+list.length+'（'+D[k][0]+'）');
+    try{putRec('std'+k,await stdTts(k));TPL.delete(k);ok++}catch(e){fail=e;if(['key','net'].includes(e.message))break}
+    await new Promise(r=>setTimeout(r,250))}
+  stdBusy=false;
+  stdSet(fail&&!ok?'bad':'ok',(ok?'做好 '+ok+' 個，按 ▶ 聽聽看。':'')+(fail?(ok?'有的沒做好：':'沒做好：')+stdWhy(fail):''));
+  if(list.length===1&&ok){talk([['std'+list[0],'']])}
+}
+async function stdExport(){
+  const keys=D.map((_,k)=>'std'+k).filter(k=>REC.has(k));if(!keys.length){stdSet('bad','還沒有標準念法可以匯出。');return}
+  const items={};try{for(const k of keys){const bl=await recBlob(k);items[k]={type:bl.type||'audio/wav',data:await b64(bl)}}}catch(e){stdSet('bad','打包失敗，再試一次。');return}
+  const blob=new Blob([JSON.stringify({app:'zhuyin-std',v:1,voice:STDVO,ph:Object.fromEntries(D.map((_,k)=>[k,stdPh(k)])),count:keys.length,items})],{type:'application/json'}),name='注音小探險標準念法.json';
+  if(DL){try{await DL.save({filename:name,data:blob});stdSet('ok','已匯出 '+keys.length+' 個標準念法。')}catch(e){stdSet('bad',e&&e.code==='declined'?'取消了匯出。':'這裡存不了檔案。')}return}
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();stdSet('ok','已匯出 '+keys.length+' 個標準念法（看下載或「檔案」App）。')}catch(e){stdSet('bad','這裡存不了檔案。')}
 }
 async function polishAll(){
   const keys=[...REC.keys()].filter(k=>!k.startsWith('img'));if(!keys.length){setMsg('bad','還沒有錄音。');return}
@@ -631,7 +698,7 @@ function voiced(x,sr,first){const w=Math.round(sr*.01),r=[];for(let i=0;i+w<=x.l
   const a=r.findIndex(v=>v>th);if(a<0)return null;let b=a,gap=0;
   for(let i=a;i<r.length;i++){if(r[i]>th){b=i;gap=0}else if(first&&++gap>=12&&b-a>=10)break}
   b=Math.min(b,a+(first?80:150));return x.subarray(Math.max(0,(a-3)*w),Math.min(x.length,(b+4)*w))}
-const tplKey=k=>REC.has('k'+k+vk(k))?'k'+k+vk(k):REC.has('k'+k)?'k'+k:null;
+const tplKey=k=>REC.has('k'+k+vk(k))?'k'+k+vk(k):REC.has('k'+k)?'k'+k:REC.has('std'+k)?'std'+k:null;
 async function buildTpl(k){if(TPL.has(k)||!tplKey(k))return;try{const ctx=audio();const buf=await (await fetch(REC.get(tplKey(k)))).arrayBuffer();
   const ab=await new Promise((res,rej)=>{const p=ctx.decodeAudioData(buf,res,rej);if(p&&p.then)p.then(res,rej)});
   const m=new Float32Array(ab.length);for(let c=0;c<ab.numberOfChannels;c++){const d=ab.getChannelData(c);for(let i=0;i<d.length;i++)m[i]+=d[i]/ab.numberOfChannels}
@@ -736,6 +803,13 @@ document.addEventListener('click',e=>{
   else if(a==='vdel'){const k=+b.dataset.k,id=b.dataset.id,c=VARS[k];if(!c)return;const v=c.list.find(x=>x.id===id);c.list=c.list.filter(x=>x.id!==id);if(c.sel===id)c.sel=c.list.length?c.list[c.list.length-1].id:'0';['img','k','q'].forEach(t=>delRec(t+k+sfx(id)));saveVars();setMsg('ok','刪掉例詞「'+(v?v.w:'')+'」和它的照片、錄音了。')}
   else if(a==='vsel'){const k=+b.dataset.k,c=VARS[k];if(!c)return;c.sel=b.dataset.id;c.mode='pick';saveVars();showParent()}
   else if(a==='vmode'){const k=+b.dataset.k,c=VARS[k];if(!c)return;c.mode=c.mode==='rot'?'pick':'rot';saveVars();showParent()}
+  else if(a==='std'){if(!recNow){stdMsg=null;showStd()}}
+  else if(a==='stdback'){stdRead();showParent()}
+  else if(a==='stdgen'){if(!stdBusy)stdMake(D.map((_,k)=>k))}
+  else if(a==='stdone'){if(!stdBusy)stdMake([+b.dataset.k])}
+  else if(a==='stdplay'){talk([['std'+b.dataset.k,'']])}
+  else if(a==='stdexp'){stdExport()}
+  else if(a==='stddel'){if(confirm('刪掉全部標準念法？')){D.forEach((_,k)=>{delRec('std'+k);TPL.delete(k)});stdSet('ok','已刪掉。')}}
   else if(a==='exp'){if(!recNow)exportAll()}
   else if(a==='polall'){if(!recNow)polishAll()}
   else if(a==='auto'){AUTO=!AUTO;try{localStorage.setItem('zhuyin-polish',AUTO?'on':'off')}catch(e){}showParent()}
