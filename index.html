@@ -126,6 +126,7 @@ img.pic{width:1.1em;height:1.1em;object-fit:cover;border-radius:50%;vertical-ali
 .sgrp .gr{font-size:14px;font-weight:800;color:var(--soft);background:var(--sky2);border-radius:10px;padding:3px 8px}
 .sgrp .gr.ok{color:#1f6b33;background:#d9f5df}
 .sgrp .gw small{display:block;font-size:12px;color:#7a5cff;font-weight:800}
+.wpic{display:inline-grid;place-items:center;min-width:2em;height:2em;padding:0 .3em;border-radius:.4em;background:#fff3c4;color:#22303f;font-weight:900;line-height:1;vertical-align:middle}
 .prow.vhead{background:#eef7ff;margin-top:6px}.prow.vhead.on{box-shadow:0 0 0 3px #5cc977}
 .pb.wide{grid-column:span 2}
 .vfoot{display:flex;gap:8px;flex-wrap:wrap}.vfoot button{flex:1;border-radius:14px;background:var(--card);box-shadow:0 4px 0 var(--line);min-height:46px;font-weight:800;font-size:15px;padding:4px 10px}
@@ -206,7 +207,7 @@ const G=[[0,1,2,3],[4,5,6,7],[8,9,10],[11,12,13],[14,15,16,17],[18,19,20],[21,22
 const STK=['🦄','🐬','🦋','🐧','🦒','🐼','🐙','🦖','🐳','🦊'];
 const COL=['#ffd36b','#a8e6a1','#ffb3c1','#b9d7ff','#ffc58a','#d7c2ff','#9fe3df','#ffe08a','#c8ef9b','#ffb8a8'];
 const PRAISE=['好棒！','答對了！','你好厲害！','哇，找到了！','太棒了！'];
-const KEY='zhuyin-kid-v1',VER='12/20 02:50';
+const KEY='zhuyin-kid-v1',VER='12/20 03:05';
 let P={st:Array(G.length).fill(0)};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.st))P.st=G.map((_,i)=>s.st[i]|0)}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}};
@@ -355,7 +356,8 @@ function openWordEdit(k,id){
 
 const zyS=(sym,z)=>`<span class="zy">${[...(z||'')].map(c=>c===' '?'<i></i>':c===sym?`<em>${c}</em>`:c).join('')}</span>`,zy=k=>zyS(D[k][0],ZY[D[k][0]]);
 const imgTag=key=>`<img class="pic" src="${REC.get(key)}" alt="">`;
-const picOf=(i,id)=>{const key='img'+i+sfx(id);return REC.has(key)?imgTag(key):REC.has('img'+i)?imgTag('img'+i):D[i][3]};
+/* 爸媽加的例詞不借原版的圖：沒放照片就顯示那個詞的大字 */
+const picOf=(i,id)=>{const key='img'+i+sfx(id);if(REC.has(key))return imgTag(key);if(id&&id!=='0'){const w=vget(i,id).w,n=[...w].length;return `<span class="wpic" style="font-size:${n>3?.3:n>2?.4:.55}em">${w}</span>`}return D[i][3]};
 const pic=i=>picOf(i,ACT[i]||'0');
 const sound=i=>D[i][1],full=i=>`${D[i][1]}，${D[i][2]}的${D[i][1]}`,kp=i=>['k'+i+vk(i),full(i)];
 
