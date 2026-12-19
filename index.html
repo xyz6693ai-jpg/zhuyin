@@ -150,11 +150,11 @@ img.pic{width:1.1em;height:1.1em;object-fit:cover;border-radius:50%;vertical-ali
 .wz{display:flex;flex-wrap:wrap;row-gap:8px;justify-content:center;align-items:center;gap:calc(var(--fs)*.3);margin-top:6px;color:var(--soft);font-weight:700;max-width:100%}
 .zc{display:inline-flex;align-items:center;gap:2px}
 .zh{font-size:var(--fs);line-height:1}
-.zv{display:inline-flex;flex-direction:column;align-items:center;font-size:max(16px,calc(var(--fs)*.56));line-height:1;min-width:1.1em;padding-right:.4em}
+.zv{display:inline-flex;flex-direction:column;align-items:center;font-size:max(18px,calc(var(--fs)*.64));line-height:.98;min-width:1.1em;padding-right:.4em}
 .zv b{position:relative;font-weight:700}
-.zv s{position:absolute;left:92%;top:-.1em;text-decoration:none;font-size:1em;font-weight:900}
-.zv .zn{line-height:.6}
-.zv em{font-style:normal;color:#e53920;font-size:1.2em;font-weight:900;line-height:1}
+.zv s{position:absolute;left:90%;top:-.05em;text-decoration:none;font-size:1.3em;line-height:1;font-weight:900}
+.zv .zn{line-height:.45;font-size:1.3em;font-weight:900}
+.zv em{font-style:normal;color:#e53920;font-size:1.15em;font-weight:900;line-height:1}
 .prow .thumb{font-size:40px;line-height:1}
 label.pb{position:relative;display:grid;place-items:center;overflow:hidden;cursor:pointer}
 label.pb input{position:absolute;inset:0;opacity:0;width:100%;height:100%;font-size:16px}
@@ -227,7 +227,7 @@ const G=[[0,1,2,3],[4,5,6,7],[8,9,10],[11,12,13],[14,15,16,17],[18,19,20],[21,22
 const STK=['🦄','🐬','🦋','🐧','🦒','🐼','🐙','🦖','🐳','🦊'];
 const COL=['#ffd36b','#a8e6a1','#ffb3c1','#b9d7ff','#ffc58a','#d7c2ff','#9fe3df','#ffe08a','#c8ef9b','#ffb8a8'];
 const PRAISE=['好棒！','答對了！','你好厲害！','哇，找到了！','太棒了！'];
-const KEY='zhuyin-kid-v1',VER='12/20 04:05';
+const KEY='zhuyin-kid-v1',VER='12/20 04:10';
 let P={st:Array(G.length).fill(0)};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.st))P.st=G.map((_,i)=>s.st[i]|0)}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}};
