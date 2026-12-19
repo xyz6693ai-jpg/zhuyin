@@ -108,8 +108,11 @@ h1{font-size:40px;line-height:1.05;margin:6px 0 2px;text-align:center;letter-spa
 .pb.rec{background:#ffe1d9;color:#d2401f}
 .pb.recing{background:#ff5a3c;color:#fff;animation:talk .8s ease-in-out infinite}
 .pb:disabled{opacity:.3}
-img.pic{width:1.1em;height:1.1em;object-fit:cover;border-radius:.22em;vertical-align:middle;display:inline-block}
+img.pic{width:1.1em;height:1.1em;object-fit:cover;border-radius:50%;vertical-align:middle;display:inline-block}
 .prow.imgrow{background:#fff7dc}
+.zy{display:block;font-size:24px;font-weight:700;color:var(--soft);letter-spacing:1px;margin-top:2px}
+.zy i{display:inline-block;width:.6em}
+.zy em{font-style:normal;color:#e53920;font-size:1.25em;font-weight:900}
 .prow .thumb{font-size:40px;line-height:1}
 label.pb{position:relative;display:grid;place-items:center;overflow:hidden;cursor:pointer}
 label.pb input{position:absolute;inset:0;opacity:0;width:100%;height:100%;font-size:16px}
@@ -259,6 +262,9 @@ const chime=()=>[523,659,784,1047].forEach((f,i)=>tone(f,i*.09,.4,'triangle',.18
 const boop=()=>{tone(392,0,.18,'sine',.08);tone(330,.13,.25,'sine',.08)};
 const click=()=>tone(880,0,.07,'triangle',.06);
 const fanfare=()=>[523,659,784,659,784,1047].forEach((f,i)=>tone(f,i*.13,.35,'triangle',.18));
+/* 例詞的注音（教育部國語辭典寫法，輕聲點在前），目標符號用紅字 */
+const ZY={"ㄅ": "ㄅㄚˋ ˙ㄅㄚ", "ㄆ": "ㄆㄧㄥˊ ㄍㄨㄛˇ", "ㄇ": "ㄇㄠ ㄇㄧ", "ㄈ": "ㄈㄟ ㄐㄧ", "ㄉ": "ㄉㄚˋ ㄒㄧㄤˋ", "ㄊ": "ㄊㄨˋ ˙ㄗ", "ㄋ": "ㄋㄧㄡˊ ㄋㄞˇ", "ㄌ": "ㄌㄠˇ ㄏㄨˇ", "ㄍ": "ㄍㄡˇ ㄍㄡˇ", "ㄎ": "ㄎㄨˋ ˙ㄗ", "ㄏ": "ㄏㄨㄚ ㄉㄨㄛˇ", "ㄐ": "ㄐㄧ", "ㄑ": "ㄑㄧˋ ㄔㄜ", "ㄒ": "ㄒㄧ ㄍㄨㄚ", "ㄓ": "ㄓㄨ", "ㄔ": "ㄔㄨㄢˊ", "ㄕ": "ㄕ ˙ㄗ", "ㄖ": "ㄖㄡˋ", "ㄗ": "ㄗㄨㄟˇ ˙ㄅㄚ", "ㄘ": "ㄘㄠˇ ㄇㄟˊ", "ㄙ": "ㄙㄢˇ", "ㄧ": "ㄧ ˙ㄈㄨ", "ㄨ": "ㄨ ㄍㄨㄟ", "ㄩ": "ㄩˊ", "ㄚ": "ㄚ ㄍㄨㄥ", "ㄛ": "ㄍㄨㄥ ㄐㄧ ㄛ ㄛ ㄐㄧㄠˋ", "ㄜ": "ㄜˊ", "ㄝ": "ㄧㄝˋ ˙ㄗ", "ㄞ": "ㄞˋ ㄒㄧㄣ", "ㄟ": "ㄅㄟ ˙ㄗ", "ㄠ": "ㄇㄠˋ ˙ㄗ", "ㄡ": "ㄏㄡˊ ˙ㄗ", "ㄢ": "ㄕㄢ", "ㄣ": "ㄇㄣˊ", "ㄤ": "ㄊㄤˊ ㄍㄨㄛˇ", "ㄥ": "ㄈㄥ ˙ㄓㄥ", "ㄦ": "ㄦˇ ˙ㄉㄨㄛ"};
+const zy=k=>`<span class="zy">${[...(ZY[D[k][0]]||'')].map(c=>c===' '?'<i></i>':c===D[k][0]?`<em>${c}</em>`:c).join('')}</span>`;
 const pic=i=>REC.has('img'+i)?`<img class="pic" src="${REC.get('img'+i)}" alt="">`:D[i][3];
 const sound=i=>D[i][1],full=i=>`${D[i][1]}，${D[i][2]}的${D[i][1]}`,kp=i=>['k'+i,full(i)];
 
@@ -303,7 +309,7 @@ function topBar(mid){return `<div class="top"><button class="icon" data-a="home"
 function showLearn(){
   const g=G[S.li],k=g[S.learn];
   app.innerHTML=`${topBar(g.map((_,j)=>`<i class="${j<=S.learn?'on':''}"></i>`).join(''))}
-  <div class="learn"><button class="lcard" data-a="replay" aria-label="${D[k][0]} ${D[k][2]}"><span class="sym">${D[k][0]}</span><span class="em">${pic(k)}</span><span class="word">${D[k][2]}</span></button>
+  <div class="learn"><button class="lcard" data-a="replay" aria-label="${D[k][0]} ${D[k][2]}"><span class="sym">${D[k][0]}</span><span class="em">${pic(k)}</span><span class="word">${D[k][2]}</span>${zy(k)}</button>
   <button class="next" data-a="lnext" aria-label="下一個">${I.play}</button></div>`;
   talk([kp(k)]);
 }
@@ -353,7 +359,7 @@ function showStickers(){
 }
 function popCard(k){
   const o=document.createElement('div');o.className='over';o.dataset.a='close';
-  o.innerHTML=`<div class="lcard" data-a="close"><span class="sym">${D[k][0]}</span><span class="em">${pic(k)}</span><span class="word">${D[k][2]}</span></div>`;
+  o.innerHTML=`<div class="lcard" data-a="close"><span class="sym">${D[k][0]}</span><span class="em">${pic(k)}</span><span class="word">${D[k][2]}</span>${zy(k)}</div>`;
   document.body.appendChild(o);talk([kp(k)]);
 }
 
