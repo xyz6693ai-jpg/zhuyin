@@ -113,7 +113,9 @@ img.pic{width:1.1em;height:1.1em;object-fit:cover;border-radius:50%;vertical-ali
 .prow.stale{box-shadow:0 0 0 3px #e53920}
 .prow.stale.has .pl b::after{content:''}
 .pl .redo{color:#fff!important;background:#e53920;border-radius:8px;padding:1px 8px;font-weight:800;display:inline-block!important;margin:2px 0}
-.tabs button{position:relative}.tabs .dot{position:absolute;top:4px;right:4px;width:10px;height:10px;border-radius:50%;background:#e53920}
+.tabs button{position:relative}
+.par .dot,.pb.need::after{position:absolute;top:4px;right:4px;width:12px;height:12px;border-radius:50%;background:#e53920;box-shadow:0 0 0 2px #fff}
+.pb.need{position:relative}.pb.need::after{content:''}.tabs .dot{position:absolute;top:4px;right:4px;width:10px;height:10px;border-radius:50%;background:#e53920}
 .zy{display:block;font-size:24px;font-weight:700;color:var(--soft);letter-spacing:1px;margin-top:2px}
 .zy i{display:inline-block;width:.6em}
 .zy em{font-style:normal;color:#e53920;font-size:1.25em;font-weight:900}
@@ -303,7 +305,7 @@ function showMap(){
   app.innerHTML=`<h1>注音小探險</h1><p class="sub">選一座小島</p>
   <div class="map">${G.map((g,i)=>`<button class="isle" style="--c:${COL[i]}" data-a="lv" data-i="${i}" aria-label="第${i+1}島 ${g.map(k=>D[k][0]).join('')}"><span class="em">${pic(g[0])}</span><b>${g.map(k=>D[k][0]).join('')}</b><span class="stars">${stars(P.st[i])}</span></button>`).join('')}</div>
   <button class="monbtn" data-a="mons"><span class="em">👾</span>念念看：跟注音小怪物說話</button>
-  <div class="nav"><button data-a="stk"><span class="em">🦄</span>貼紙本</button><button data-a="chart"><span class="em">🔤</span>注音表</button><button class="par" data-a="par" aria-label="家長，按住兩秒">家長<br>按住</button></div>
+  <div class="nav"><button data-a="stk"><span class="em">🦄</span>貼紙本</button><button data-a="chart"><span class="em">🔤</span>注音表</button><button class="par" data-a="par" aria-label="家長，按住兩秒">家長<br>按住${SLOTS.some(z=>stale(z[0]))?'<span class="dot"></span>':''}</button></div>
   <p class="tip">聲音用手機內建語音念；沒聲音請檢查靜音鍵和音量</p>`;
 }
 function startLevel(li){
@@ -394,7 +396,7 @@ function showParent(){
   <span class="thumb">${pic(k)}</span><span></span>
   <button class="pb" data-a="pdel" data-k="${key}" ${has?'':'disabled'}>原圖</button>
   <label class="pb">換圖<input type="file" accept="image/*" data-img="${k}" aria-label="從相簿選照片"></label></div>`}const st=stale(key);return `<div class="prow ${has?'has':''} ${st?'stale':''}"><div class="pl"><b>${lab}</b>${st?'<span class="redo">要重錄：例詞改了</span>':''}<span>說：${txt}</span></div>
-  <button class="pb rec ${ing?'recing':''}" data-a="rec" data-k="${key}" ${micBlocked?'disabled':''}>${ing?'停':'錄'}</button>
+  <button class="pb rec ${ing?'recing':''} ${st?'need':''}" data-a="rec" data-k="${key}" ${micBlocked?'disabled':''}>${ing?'停':'錄'}</button>
   <button class="pb" data-a="pplay" data-k="${key}" ${has?'':'disabled'} aria-label="播放">▶</button>
   <button class="pb" data-a="pdel" data-k="${key}" ${has?'':'disabled'}>刪</button>
   <label class="pb">檔案<input type="file" data-k="${key}" aria-label="選錄音檔"></label></div>`}).join('')}</div>`;
