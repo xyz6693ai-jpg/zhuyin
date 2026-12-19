@@ -110,6 +110,13 @@ h1{font-size:40px;line-height:1.05;margin:6px 0 2px;text-align:center;letter-spa
 .pb:disabled{opacity:.3}
 img.pic{width:1.1em;height:1.1em;object-fit:cover;border-radius:50%;vertical-align:middle;display:inline-block}
 .prow.imgrow{background:#fff7dc}
+.modal{position:fixed;inset:0;background:#22303f99;display:grid;place-items:center;z-index:8;padding:16px}
+.mbox{background:var(--card);border-radius:24px;padding:18px;width:min(92vw,420px);display:flex;flex-direction:column;gap:12px}
+.mbox .mt{font-size:22px}
+.mbox label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--soft);font-weight:700}
+.mbox input{font:inherit;font-size:22px;color:var(--ink);border:2px solid var(--line);border-radius:14px;padding:8px 12px;font-weight:700}
+.mw{color:#c2410c;font-size:14px;min-height:20px;margin:0}
+.mrow{display:flex;gap:10px}.mrow button{flex:1;border-radius:16px;min-height:50px;font-weight:800;font-size:18px;background:var(--sky2)}.mrow .pri{background:var(--grass);color:#fff}
 .prow.stale{box-shadow:0 0 0 3px #e53920}
 .prow.stale.has .pl b::after{content:''}
 .pl .redo{color:#fff!important;background:#e53920;border-radius:8px;padding:1px 8px;font-weight:800;display:inline-block!important;margin:2px 0}
@@ -238,7 +245,7 @@ let RW={};try{RW=JSON.parse(localStorage.getItem('zhuyin-recword'))||{}}catch(e)
 const OLDW={'ㄉ':'雞蛋','ㄐ':'小雞','ㄙ':'雨傘','ㄢ':'高山','ㄥ':'蜜蜂'};/* 12/19 改過例詞的五張，舊錄音沒有記例詞時當作舊的 */
 function setWord(key,w){if(w)RW[key]=w;else delete RW[key];try{localStorage.setItem('zhuyin-recword',JSON.stringify(RW))}catch(e){}}
 const keyK=key=>/^[kq]\d+$/.test(key)?+key.slice(1):-1;
-function stale(key){const k=keyK(key);if(k<0||!REC.has(key))return false;const w=RW[key]||OLDW[D[k][0]]||D[k][2];return w!==D[k][2]}
+function stale(key){const k=keyK(key);if(k<0||!REC.has(key))return false;const w=RW[key]||OLDW[D[k][0]]||ORIGW[k];return w!==D[k][2]}
 function delRec(key){setWord(key,null);if(REC.has(key))URL.revokeObjectURL(REC.get(key));REC.delete(key);try{idb&&idb.transaction('r','readwrite').objectStore('r').delete(key)}catch(e){}}
 
 let sayId=0;
@@ -276,6 +283,43 @@ const click=()=>tone(880,0,.07,'triangle',.06);
 const fanfare=()=>[523,659,784,659,784,1047].forEach((f,i)=>tone(f,i*.13,.35,'triangle',.18));
 /* 例詞的注音（教育部國語辭典寫法，輕聲點在前），目標符號用紅字 */
 const ZY={"ㄅ": "ㄅㄚˋ ˙ㄅㄚ", "ㄆ": "ㄆㄧㄥˊ ㄍㄨㄛˇ", "ㄇ": "ㄇㄠ ㄇㄧ", "ㄈ": "ㄈㄟ ㄐㄧ", "ㄉ": "ㄉㄚˋ ㄒㄧㄤˋ", "ㄊ": "ㄊㄨˋ ˙ㄗ", "ㄋ": "ㄋㄧㄡˊ ㄋㄞˇ", "ㄌ": "ㄌㄠˇ ㄏㄨˇ", "ㄍ": "ㄍㄡˇ ㄍㄡˇ", "ㄎ": "ㄎㄨˋ ˙ㄗ", "ㄏ": "ㄏㄨㄚ ㄉㄨㄛˇ", "ㄐ": "ㄐㄧ", "ㄑ": "ㄑㄧˋ ㄔㄜ", "ㄒ": "ㄒㄧ ㄍㄨㄚ", "ㄓ": "ㄓㄨ", "ㄔ": "ㄔㄨㄢˊ", "ㄕ": "ㄕ ˙ㄗ", "ㄖ": "ㄖㄡˋ", "ㄗ": "ㄗㄨㄟˇ ˙ㄅㄚ", "ㄘ": "ㄘㄠˇ ㄇㄟˊ", "ㄙ": "ㄙㄢˇ", "ㄧ": "ㄧ ˙ㄈㄨ", "ㄨ": "ㄨ ㄍㄨㄟ", "ㄩ": "ㄩˊ", "ㄚ": "ㄚ ㄍㄨㄥ", "ㄛ": "ㄍㄨㄥ ㄐㄧ ㄛ ㄛ ㄐㄧㄠˋ", "ㄜ": "ㄜˊ", "ㄝ": "ㄧㄝˋ ˙ㄗ", "ㄞ": "ㄞˋ ㄒㄧㄣ", "ㄟ": "ㄅㄟ ˙ㄗ", "ㄠ": "ㄇㄠˋ ˙ㄗ", "ㄡ": "ㄏㄡˊ ˙ㄗ", "ㄢ": "ㄕㄢ", "ㄣ": "ㄇㄣˊ", "ㄤ": "ㄊㄤˊ ㄍㄨㄛˇ", "ㄥ": "ㄈㄥ ˙ㄓㄥ", "ㄦ": "ㄦˇ ˙ㄉㄨㄛ"};
+/* 爸媽自訂例詞：存在這支手機，蓋過原本的例詞和注音 */
+const ORIGW=D.map(d=>d[2]),ZYO=Object.assign({},ZY);
+let WORDS={};try{WORDS=JSON.parse(localStorage.getItem('zhuyin-words'))||{}}catch(e){}
+const cleanW=w=>String(w||'').replace(/[<>&"'`\\\s]/g,'').slice(0,12),cleanZ=z=>String(z||'').replace(/[^\u3105-\u3129\u02CA\u02C7\u02CB\u02D9 ]/g,'').replace(/ +/g,' ').trim().slice(0,60);
+function applyWords(){D.forEach((d,k)=>{const c=WORDS[k];d[2]=c&&c.w?c.w:ORIGW[k];ZY[d[0]]=c&&c.w?(c.z||''):ZYO[d[0]]})}
+function saveWords(){try{localStorage.setItem('zhuyin-words',JSON.stringify(WORDS))}catch(e){}applyWords();SLOTS.forEach(z=>{const k=keyK(z[0]);if(k>=0)z[2]=z[0][0]==='k'?`${D[k][0]}，${D[k][2]}的${D[k][0]}`:`${D[k][2]}的${D[k][0]}在哪裡？`})}
+applyWords();
+/* 自動拼注音：繁體轉簡體（取詞的讀音更準）→ 拼音 → 注音。程式庫放在 lib/，第一次用時才載入 */
+let LIBP=null;
+function loadLibs(){if(LIBP)return LIBP;const one=src=>new Promise((res,rej)=>{const t=document.createElement('script');t.src=src;t.onload=res;t.onerror=rej;document.head.appendChild(t)});
+  LIBP=Promise.all([window.pinyinPro?0:one('lib/pinyin-pro.js'),window.OpenCC?0:one('lib/opencc-t2cn.js')]).then(()=>true).catch(()=>{LIBP=null;return false});return LIBP}
+const PY_I={b:'ㄅ',p:'ㄆ',m:'ㄇ',f:'ㄈ',d:'ㄉ',t:'ㄊ',n:'ㄋ',l:'ㄌ',g:'ㄍ',k:'ㄎ',h:'ㄏ',j:'ㄐ',q:'ㄑ',x:'ㄒ',zh:'ㄓ',ch:'ㄔ',sh:'ㄕ',r:'ㄖ',z:'ㄗ',c:'ㄘ',s:'ㄙ'};
+const PY_F={a:'ㄚ',o:'ㄛ',e:'ㄜ','ê':'ㄝ',ai:'ㄞ',ei:'ㄟ',ao:'ㄠ',ou:'ㄡ',an:'ㄢ',en:'ㄣ',ang:'ㄤ',eng:'ㄥ',er:'ㄦ',ong:'ㄨㄥ',i:'ㄧ',ia:'ㄧㄚ',io:'ㄧㄛ',ie:'ㄧㄝ',iai:'ㄧㄞ',iao:'ㄧㄠ',iu:'ㄧㄡ',iou:'ㄧㄡ',ian:'ㄧㄢ',in:'ㄧㄣ',iang:'ㄧㄤ',ing:'ㄧㄥ',iong:'ㄩㄥ',u:'ㄨ',ua:'ㄨㄚ',uo:'ㄨㄛ',uai:'ㄨㄞ',ui:'ㄨㄟ',uei:'ㄨㄟ',uan:'ㄨㄢ',un:'ㄨㄣ',uen:'ㄨㄣ',uang:'ㄨㄤ',ueng:'ㄨㄥ','ü':'ㄩ','üe':'ㄩㄝ','üan':'ㄩㄢ','ün':'ㄩㄣ',m:'ㄇ',n:'ㄋ',ng:'ㄫ'};
+function py2zy(py){
+  let m=String(py).toLowerCase().replace(/v/g,'ü').match(/^([a-zü]+)([0-5])?$/);if(!m)return '';let s=m[1];const tone=+(m[2]||1);
+  if(s[0]==='y'){s=s==='yi'?'i':s==='yu'?'ü':s.startsWith('yu')?'ü'+s.slice(2):s==='you'?'iu':s==='yin'||s==='ying'?s.slice(1):'i'+s.slice(1)}
+  else if(s[0]==='w'){s=s==='wu'?'u':'u'+s.slice(1)}
+  let ini='';const i2=s.slice(0,2);if(PY_I[i2]&&/^(zh|ch|sh)$/.test(i2)){ini=PY_I[i2];s=s.slice(2)}else if(PY_I[s[0]]&&s.length>1||(PY_I[s[0]]&&!PY_F[s])){ini=PY_I[s[0]];s=s.slice(1)}
+  if(/^[jqx]$/.test(py[0])&&s[0]==='u')s='ü'+s.slice(1);
+  let fin='';if(s==='i'&&/^[ㄓㄔㄕㄖㄗㄘㄙ]$/.test(ini))fin='';else{fin=PY_F[s];if(fin===undefined)return ''}
+  const z=ini+fin;return tone===0||tone===5?'˙'+z:z+(['','','ˊ','ˇ','ˋ'][tone]||'')}
+async function autoZy(w){if(!w)return '';if(!(await loadLibs()))return null;try{const sim=window.OpenCC.Converter({from:'tw',to:'cn'})(w);const arr=window.pinyinPro.pinyin(sim,{toneType:'num',type:'array'});if(arr.length!==[...w].length)return '';return arr.map(py2zy).join(' ').trim()}catch(e){return null}}
+function openWordEdit(k){
+  const cur=WORDS[k]||{};const o=document.createElement('div');o.className='modal';
+  o.innerHTML=`<div class="mbox"><b class="mt">「${D[k][0]}」的例詞</b>
+  <label>例詞<input id="nw" maxlength="12" value="${cleanW(D[k][2])}" autocomplete="off"></label>
+  <label>注音（自動拼，拼錯可以改）<input id="nz" value="${cleanZ(ZY[D[k][0]])}" autocomplete="off"></label>
+  <p class="mw" id="mw"></p>
+  <div class="mrow"><button data-a="wcancel">取消</button><button data-a="wsave" data-k="${k}" class="pri">存起來</button></div></div>`;
+  document.body.appendChild(o);
+  const nw=o.querySelector('#nw'),nz=o.querySelector('#nz'),mw=o.querySelector('#mw');let manual=false,tk=0;
+  const check=()=>{const z=cleanZ(nz.value);mw.textContent=nw.value&&z&&!z.includes(D[k][0])?'這個詞的注音裡沒有「'+D[k][0]+'」，女兒可能會混淆。還是可以存。':''};
+  nz.addEventListener('input',()=>{manual=true;check()});
+  nw.addEventListener('input',()=>{const my=++tk;const w=cleanW(nw.value);if(manual)return check();mw.textContent='拼注音中…';autoZy(w).then(z=>{if(my!==tk)return;if(z===null){mw.textContent='自動拼注音載入不了，請自己打注音。';return}nz.value=z;check()})});
+  check();setTimeout(()=>nw.focus(),50);
+}
+
 const zy=k=>`<span class="zy">${[...(ZY[D[k][0]]||'')].map(c=>c===' '?'<i></i>':c===D[k][0]?`<em>${c}</em>`:c).join('')}</span>`;
 const pic=i=>REC.has('img'+i)?`<img class="pic" src="${REC.get('img'+i)}" alt="">`:D[i][3];
 const sound=i=>D[i][1],full=i=>`${D[i][1]}，${D[i][2]}的${D[i][1]}`,kp=i=>['k'+i,full(i)];
@@ -381,8 +425,8 @@ const SLOTS=[['start','開始時','我們一起來玩注音吧！'],['p0','答�
 let ptab=0,micStream=null,recNow=null,pmsg=null;
 let micBlocked=!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder);
 try{if(document.featurePolicy&&!document.featurePolicy.allowsFeature('microphone'))micBlocked=true}catch(e){}
-function slotsOf(t){return t===0?SLOTS.slice(0,8):G[t-1].flatMap(k=>[['img'+k,D[k][0]+' 圖片','換成家裡的照片（'+D[k][2]+'）'],...SLOTS.filter(x=>x[0]==='k'+k||x[0]==='q'+k)])}
-const okKey=k=>SLOTS.some(z=>z[0]===k)||(/^img\d+$/.test(k)&&+k.slice(3)<D.length);
+function slotsOf(t){return t===0?SLOTS.slice(0,8):G[t-1].flatMap(k=>[['wd'+k,D[k][0]+' 例詞',''],['img'+k,D[k][0]+' 圖片','換成家裡的照片（'+D[k][2]+'）'],...SLOTS.filter(x=>x[0]==='k'+k||x[0]==='q'+k)])}
+const okKey=k=>/^wd\d+$/.test(k)||SLOTS.some(z=>z[0]===k)||(/^img\d+$/.test(k)&&+k.slice(3)<D.length);
 function showParent(){
   S=null;const old=app.querySelector('.plist'),sc=old?old.scrollTop:0;
   const note=micBlocked
@@ -392,7 +436,10 @@ function showParent(){
   <p class="note">${note}${idb?'':'<br>這支手機不能保存錄音，關掉頁面就會消失。'}${ptab===0?'<br>答對時會隨機播一句鼓勵，接著播那個注音的念法。':''}${SLOTS.some(z=>stale(z[0]))?'<br><b style="color:#e53920">有紅點的分頁裡有要重錄的句子。</b>':''}</p>
   <div class="tools"><button data-a="exp">匯出全部錄音</button><label>匯入錄音包<input type="file" data-pack="1" aria-label="選錄音包"></label><button data-a="polall">美化已存的</button><button data-a="auto" class="${AUTO?'on':''}">自動美化：${AUTO?'開':'關'}</button></div>
   ${pmsg?`<p class="msg ${pmsg[0]}">${pmsg[1]}</p>`:''}<div class="tabs">${['鼓勵',...G.map(g=>g.map(k=>D[k][0]).join(''))].map((t,i)=>`<button class="${i===ptab?'on':''}" data-a="ptab" data-i="${i}">${t}${i>0&&G[i-1].some(k=>stale('k'+k)||stale('q'+k))?'<span class="dot"></span>':''}</button>`).join('')}</div>
-  <div class="plist">${slotsOf(ptab).map(([key,lab,txt])=>{const has=REC.has(key),ing=recNow&&recNow.key===key;if(key.startsWith('img')){const k=+key.slice(3);return `<div class="prow imgrow ${has?'has':''}"><div class="pl"><b>${lab}</b><span>${txt}</span></div>
+  <div class="plist">${slotsOf(ptab).map(([key,lab,txt])=>{const has=REC.has(key),ing=recNow&&recNow.key===key;if(key.startsWith('wd')){const k=+key.slice(2),cw=!!WORDS[k];return `<div class="prow imgrow ${cw?'has':''}"><div class="pl"><b>${lab}</b><span>${D[k][2]}</span>${zy(k)}</div>
+  <span></span><span></span>
+  <button class="pb" data-a="wreset" data-k="${k}" ${cw?'':'disabled'}>原字</button>
+  <button class="pb" data-a="wedit" data-k="${k}">改字</button></div>`}if(key.startsWith('img')){const k=+key.slice(3);return `<div class="prow imgrow ${has?'has':''}"><div class="pl"><b>${lab}</b><span>${txt}</span></div>
   <span class="thumb">${pic(k)}</span><span></span>
   <button class="pb" data-a="pdel" data-k="${key}" ${has?'':'disabled'}>原圖</button>
   <label class="pb">換圖<input type="file" accept="image/*" data-img="${k}" aria-label="從相簿選照片"></label></div>`}const st=stale(key);return `<div class="prow ${has?'has':''} ${st?'stale':''}"><div class="pl"><b>${lab}</b>${st?'<span class="redo">要重錄：例詞改了</span>':''}<span>說：${txt}</span></div>
@@ -428,7 +475,7 @@ async function exportAll(){
   const items={};
   try{for(const k of keys){const bl=await recBlob(k);items[k]={type:bl.type||'audio/wav',data:await b64(bl)}}}catch(e){setMsg('bad','打包失敗，請再試一次。');return}
   const d=new Date(),name=`注音小探險錄音包 ${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}.json`;
-  const blob=new Blob([JSON.stringify({app:'zhuyin-kid',v:1,count:keys.length,items,words:Object.fromEntries(keys.filter(k=>keyK(k)>=0).map(k=>[k,RW[k]||OLDW[D[keyK(k)][0]]||D[keyK(k)][2]]))})],{type:'application/json'});
+  const blob=new Blob([JSON.stringify({app:'zhuyin-kid',v:1,count:keys.length,items,words:Object.fromEntries(keys.filter(k=>keyK(k)>=0).map(k=>[k,RW[k]||OLDW[D[keyK(k)][0]]||ORIGW[keyK(k)]])),cw:WORDS})],{type:'application/json'});
   if(DL){try{await DL.save({filename:name,data:blob});setMsg('ok','已匯出 '+keys.length+' 個錄音和照片。到新網址按「匯入錄音包」選這個檔就能搬過去。')}catch(e){setMsg('bad',e&&e.code==='declined'?'取消了匯出。':'這裡存不了檔案（'+(e&&e.code||'錯誤')+'）。')}return}
   try{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setMsg('ok','已匯出 '+keys.length+' 句錄音（看下載或「檔案」App）。')}catch(e){setMsg('bad','這裡存不了檔案。')}
 }
@@ -441,7 +488,8 @@ async function importPack(f){
     if(!okKey(k)||!v||typeof v.data!=='string')continue;
     try{const bin=atob(v.data),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);const t=k.startsWith('img')?'image/jpeg':(/^audio\/[\w.+-]+$/.test(v.type)?v.type:'audio/wav');putRec(k,new Blob([u],{type:t}));setWord(k,j.words&&typeof j.words[k]==='string'?j.words[k]:null);c++}catch(e){}
   }
-  setMsg(c?'ok':'bad',c?'已匯入 '+c+' 個錄音和照片。':'錄音包裡沒有能用的錄音。');
+  if(j.cw&&typeof j.cw==='object'){for(const [k,v] of Object.entries(j.cw)){const n=+k;if(n>=0&&n<D.length&&v&&cleanW(v.w)){WORDS[n]={w:cleanW(v.w),z:cleanZ(v.z)};c++}}saveWords()}
+  setMsg(c?'ok':'bad',c?'已匯入 '+c+' 個錄音、照片和例詞。':'錄音包裡沒有能用的錄音。');
 }
 async function polishAll(){
   const keys=[...REC.keys()].filter(k=>!k.startsWith('img'));if(!keys.length){setMsg('bad','還沒有錄音。');return}
@@ -586,6 +634,11 @@ document.addEventListener('click',e=>{
   else if(a==='mok'){monYes()}
   else if(a==='mno'){monNo()}
   else if(a==='mhint'){}
+  else if(a==='wedit'){openWordEdit(+b.dataset.k)}
+  else if(a==='wcancel'){document.querySelectorAll('.modal').forEach(x=>x.remove())}
+  else if(a==='wsave'){const k=+b.dataset.k,o=b.closest('.modal'),w=cleanW(o.querySelector('#nw').value),z=cleanZ(o.querySelector('#nz').value);o.remove();
+    if(!w||w===ORIGW[k]&&z===ZYO[D[k][0]]){delete WORDS[k]}else WORDS[k]={w,z};saveWords();setMsg('ok','「'+D[k][0]+'」的例詞改成「'+D[k][2]+'」了。'+(SLOTS.some(x=>(x[0]==='k'+k||x[0]==='q'+k)&&stale(x[0]))?'舊錄音標了紅點，記得重錄。':''))}
+  else if(a==='wreset'){const k=+b.dataset.k;delete WORDS[k];saveWords();setMsg('ok','「'+D[k][0]+'」換回原本的例詞「'+D[k][2]+'」。')}
   else if(a==='exp'){if(!recNow)exportAll()}
   else if(a==='polall'){if(!recNow)polishAll()}
   else if(a==='auto'){AUTO=!AUTO;try{localStorage.setItem('zhuyin-polish',AUTO?'on':'off')}catch(e){}showParent()}

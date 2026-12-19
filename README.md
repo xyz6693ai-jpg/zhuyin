@@ -6,3 +6,5 @@
 - 匯出／匯入錄音包：在家長頁，可把錄音打包成 .json 檔搬到別的網址或手機。
 
 網址：https://xyz6693ai-jpg.github.io/zhuyin/
+
+第三方程式庫（放在 lib/，MIT 授權，授權檔一併附上）：pinyin-pro 3.29.5、opencc-js 1.4.2（只用繁轉簡），用來替爸媽自訂的例詞自動拼注音。
