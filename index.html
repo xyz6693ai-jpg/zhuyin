@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>注音小探險</title>
-<meta name="claude:search" content="給幼兒玩的注音符號啟蒙小遊戲。聽手機念出聲音，點對的大卡片，答對有星星和音效鼓勵，過關拿動物貼紙。共十座小島涵蓋三十七個注音符號，還有可點來聽的注音表、貼紙本，以及家長可錄下自己聲音取代手機語音的錄音頁。色彩明亮、按鈕很大，不用認字也能玩。">
+<meta name="claude:search" content="給幼兒玩的注音符號啟蒙小遊戲。聽手機念出聲音，點對的大卡片，答對有星星和音效鼓勵，過關拿動物貼紙。共十座小島涵蓋三十七個注音符號，還有可點來聽的注音表、貼紙本，以及家長可錄下自己聲音取代手機語音的錄音頁。另有「念念看」模式：注音小怪物走過來，孩子念出發亮那隻的音，手機在本機比對爸媽錄音，念對就跳走變星星。色彩明亮、按鈕很大，不用認字也能玩。">
 <style>
 :root{color-scheme:light;--sky:#bfe6ff;--sky2:#e6f6ff;--sun:#ffcf3f;--ink:#22303f;--soft:#5b6b7c;--card:#fff;--coral:#ff7a59;--grass:#5cc977;--line:#8cc4e8}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -116,6 +116,32 @@ label.pb input{position:absolute;inset:0;opacity:0;width:100%;height:100%;font-s
 .tools label input{position:absolute;inset:0;opacity:0;width:100%;height:100%;font-size:16px}
 .msg{border-radius:14px;padding:10px 12px;font-size:15px;font-weight:700;margin:0 0 10px;flex:none}
 .msg.ok{background:#d9f5df;color:#1f6b33}.msg.bad{background:#ffe1d9;color:#a02a10}
+/* 念念看：注音小怪物 */
+.monbtn{border-radius:24px;background:#7a5cff;color:#fff;box-shadow:0 6px 0 #5537d6;padding:12px;font-weight:800;font-size:20px;min-height:64px;margin-bottom:12px;display:flex;align-items:center;justify-content:center;gap:10px}
+.monbtn:active{transform:translateY(5px);box-shadow:0 1px 0 #5537d6}
+.monbtn .em{font-size:30px}
+.stage{flex:1;display:flex;align-items:flex-end;justify-content:space-around;gap:6px;padding:20px 0 10px;overflow:hidden}
+.mon{position:relative;width:min(29vw,150px);aspect-ratio:.85;border-radius:46% 46% 38% 38%;background:var(--c);box-shadow:inset 0 -12px 0 rgba(0,0,0,.12);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:16%;animation:walk 9s ease-out both;animation-delay:var(--d)}
+.mon .eyes{position:absolute;top:14%;display:flex;gap:16%;width:70%;justify-content:center}
+.mon .eyes i{width:26%;aspect-ratio:1;border-radius:50%;background:#fff;display:grid;place-items:center}
+.mon .eyes i::after{content:'';width:45%;aspect-ratio:1;border-radius:50%;background:#22303f}
+.mon b{font-size:min(14vw,72px);line-height:1;background:#fff;border-radius:50%;width:62%;aspect-ratio:1;display:grid;place-items:center;color:#22303f;font-weight:800}
+.mon .feet{position:absolute;bottom:-8px;left:18%;right:18%;display:flex;justify-content:space-between}
+.mon .feet i{width:30%;height:14px;border-radius:10px;background:var(--c);filter:brightness(.8);animation:step .5s ease-in-out infinite alternate}
+.mon .feet i+i{animation-delay:.25s}
+.mon.lit{box-shadow:inset 0 -12px 0 rgba(0,0,0,.12),0 0 0 6px #fff,0 0 28px 10px #ffcf3f}
+.mon.lit::before{content:'⭐';position:absolute;top:-34px;font-size:30px;animation:bob 1.2s ease-in-out infinite}
+.mon.huh{transform:rotate(-14deg);transition:transform .25s}
+.mon.huh::after{content:'？';position:absolute;top:-10px;right:-14px;font-size:34px;font-weight:900;background:#fff;border-radius:50%;width:46px;height:46px;display:grid;place-items:center;color:var(--coral)}
+.mon.yay{animation:away .9s ease-in forwards}
+@keyframes walk{from{transform:translateY(-34vh) scale(.42);opacity:.2}to{transform:none;opacity:1}}
+@keyframes step{to{transform:translateY(-6px)}}
+@keyframes away{30%{transform:translateY(20px) scale(1.1)}to{transform:translateY(-70vh) scale(.3) rotate(360deg);opacity:0}}
+.heard{min-height:22px;text-align:center;font-size:14px;color:var(--soft);margin:4px 0}
+.pbar{display:flex;align-items:center;gap:10px;justify-content:center;opacity:.75}
+.pbar span{font-size:13px;color:var(--soft)}
+.pbar button{border-radius:18px;background:var(--card);box-shadow:0 4px 0 var(--line);padding:8px 14px;font-weight:700;font-size:16px;min-height:44px}
+.icon.mic.live{background:#d9f5df;animation:talk 1.2s ease-in-out infinite}.icon.mic.off{opacity:.4}
 /* confetti */
 .fx{position:fixed;inset:0;pointer-events:none;z-index:9;overflow:hidden}
 .fx span{position:absolute;font-size:30px;animation:fly 1.2s ease-out forwards}
@@ -221,7 +247,8 @@ function talk(parts,cb){
   next();
 }
 const say=(t,cb)=>talk([[null,t]],cb);
-function talking(on){const e=document.querySelector('.ear');if(e)e.classList.toggle('talk',on)}
+let talkingNow=false;
+function talking(on){talkingNow=on;if(!on&&M)M.mute=Date.now()+500;const e=document.querySelector('.ear:not(.mic)');if(e)e.classList.toggle('talk',on)}
 let ac=null;
 function audio(){if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended')ac.resume();return ac}
 function tone(f,t0,d,type,v){const a=audio();if(!a)return;try{const o=a.createOscillator(),g=a.createGain(),n=a.currentTime;o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(0,n+t0);g.gain.linearRampToValueAtTime(v||.15,n+t0+.02);g.gain.exponentialRampToValueAtTime(.001,n+t0+d);o.connect(g);g.connect(a.destination);o.start(n+t0);o.stop(n+t0+d+.05)}catch(e){}}
@@ -255,6 +282,7 @@ function showMap(){
   S=null;
   app.innerHTML=`<h1>注音小探險</h1><p class="sub">選一座小島</p>
   <div class="map">${G.map((g,i)=>`<button class="isle" style="--c:${COL[i]}" data-a="lv" data-i="${i}" aria-label="第${i+1}島 ${g.map(k=>D[k][0]).join('')}"><span class="em">${D[g[0]][3]}</span><b>${g.map(k=>D[k][0]).join('')}</b><span class="stars">${stars(P.st[i])}</span></button>`).join('')}</div>
+  <button class="monbtn" data-a="mons"><span class="em">👾</span>念念看：跟注音小怪物說話</button>
   <div class="nav"><button data-a="stk"><span class="em">🦄</span>貼紙本</button><button data-a="chart"><span class="em">🔤</span>注音表</button><button class="par" data-a="par" aria-label="家長，按住兩秒">家長<br>按住</button></div>
   <p class="tip">聲音用手機內建語音念；沒聲音請檢查靜音鍵和音量</p>`;
 }
@@ -416,19 +444,118 @@ const cancelHold=()=>{if(holdT){clearTimeout(holdT);holdT=null}document.querySel
 document.addEventListener('pointerup',cancelHold);document.addEventListener('pointercancel',cancelHold);
 document.addEventListener('contextmenu',e=>{if(e.target.closest('[data-a="par"]'))e.preventDefault()});
 
+/* ---------- 念念看：用爸媽錄音當標準，在手機裡比聲音特徵 ---------- */
+let M=null,L=null;const TPL=new Map();
+const MCOL=['#ff9e7a','#7ccf8a','#8fb8ff','#c9a2ff','#ffc94d','#6fd3cf','#ff9fc0'];
+function fft(re,im){const n=re.length;for(let i=1,j=0;i<n;i++){let b=n>>1;for(;j&b;b>>=1)j^=b;j^=b;if(i<j){[re[i],re[j]]=[re[j],re[i]];[im[i],im[j]]=[im[j],im[i]]}}
+  for(let len=2;len<=n;len<<=1){const a=-2*Math.PI/len,wr=Math.cos(a),wi=Math.sin(a);for(let i=0;i<n;i+=len){let cr=1,ci=0;for(let j=0;j<len/2;j++){const ur=re[i+j],ui=im[i+j],k=i+j+len/2,vr=re[k]*cr-im[k]*ci,vi=re[k]*ci+im[k]*cr;re[i+j]=ur+vr;im[i+j]=ui+vi;re[k]=ur-vr;im[k]=ui-vi;const t=cr*wr-ci*wi;ci=cr*wi+ci*wr;cr=t}}}}
+function feats(x,sr,wp){wp=wp||1;
+  const fl=Math.round(sr*.025),hop=Math.round(sr*.01);let N=1;while(N<fl)N<<=1;
+  const nb=20,mel=f=>1127*Math.log(1+f/700),imel=m=>700*(Math.exp(m/1127)-1),lo=mel(100),hi=mel(Math.min(7000,sr/2-100)),pts=[];
+  for(let i=0;i<nb+2;i++)pts.push(Math.min(N/2,Math.floor((N+1)*imel(lo+(hi-lo)*i/(nb+1))*wp/sr)));
+  const win=new Float32Array(fl);for(let i=0;i<fl;i++)win[i]=.54-.46*Math.cos(2*Math.PI*i/(fl-1));
+  const re=new Float32Array(N),im=new Float32Array(N),out=[];
+  for(let s=0;s+fl<=x.length;s+=hop){re.fill(0);im.fill(0);for(let i=0;i<fl;i++)re[i]=x[s+i]*win[i];fft(re,im);
+    const e=new Float32Array(nb);for(let b=0;b<nb;b++){let t=0;for(let k=pts[b];k<pts[b+2];k++){const p=re[k]*re[k]+im[k]*im[k],w=k<pts[b+1]?(k-pts[b])/((pts[b+1]-pts[b])||1):(pts[b+2]-k)/((pts[b+2]-pts[b+1])||1);t+=w*p}e[b]=Math.log(t+1e-9)}
+    const c=new Float32Array(12);for(let j=1;j<=12;j++){let t=0;for(let b=0;b<nb;b++)t+=e[b]*Math.cos(Math.PI*j*(b+.5)/nb);c[j-1]=t}out.push(c)}
+  if(out.length){const m=new Float32Array(12);for(const c of out)for(let j=0;j<12;j++)m[j]+=c[j]/out.length;for(const c of out)for(let j=0;j<12;j++)c[j]-=m[j]}
+  return out;
+}
+function dtw(a,b){const n=a.length,m=b.length;if(!n||!m)return Infinity;let pv=new Float32Array(m+1).fill(Infinity),cu=new Float32Array(m+1);pv[0]=0;
+  for(let i=1;i<=n;i++){cu.fill(Infinity);for(let j=1;j<=m;j++){let d=0;for(let k=0;k<12;k++){const t=a[i-1][k]-b[j-1][k];d+=t*t}cu[j]=Math.sqrt(d)+Math.min(pv[j],cu[j-1],pv[j-1])}const t=pv;pv=cu;cu=t}
+  return pv[m]/(n+m)}
+/* 找出有聲音的那段；first=true 只取第一段（爸媽錄音「ㄅ，爸爸的ㄅ」只取開頭的「ㄅ」） */
+function voiced(x,sr,first){const w=Math.round(sr*.01),r=[];for(let i=0;i+w<=x.length;i+=w){let t=0;for(let j=i;j<i+w;j++)t+=x[j]*x[j];r.push(Math.sqrt(t/w))}
+  let pk=0;for(const v of r)if(v>pk)pk=v;if(pk<.005)return null;const th=Math.max(.004,pk*.12);
+  const a=r.findIndex(v=>v>th);if(a<0)return null;let b=a,gap=0;
+  for(let i=a;i<r.length;i++){if(r[i]>th){b=i;gap=0}else if(first&&++gap>=12&&b-a>=10)break}
+  b=Math.min(b,a+(first?80:150));return x.subarray(Math.max(0,(a-3)*w),Math.min(x.length,(b+4)*w))}
+async function buildTpl(k){if(TPL.has(k)||!REC.has('k'+k))return;try{const ctx=audio();const buf=await (await fetch(REC.get('k'+k))).arrayBuffer();
+  const ab=await new Promise((res,rej)=>{const p=ctx.decodeAudioData(buf,res,rej);if(p&&p.then)p.then(res,rej)});
+  const m=new Float32Array(ab.length);for(let c=0;c<ab.numberOfChannels;c++){const d=ab.getChannelData(c);for(let i=0;i<d.length;i++)m[i]+=d[i]/ab.numberOfChannels}
+  const seg=voiced(m,ab.sampleRate,true);if(seg)TPL.set(k,feats(seg,ab.sampleRate))}catch(e){}}
+async function startListen(){
+  if(L)return true;if(micBlocked)return false;
+  try{const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+    const a=audio();const src=a.createMediaStreamSource(st),pr=a.createScriptProcessor(2048,1,1);
+    L={st,src,pr,sr:a.sampleRate,ch:[],cap:false,quiet:0,len:0,noise:.01,prev:null};
+    pr.onaudioprocess=e=>onChunk(new Float32Array(e.inputBuffer.getChannelData(0)));src.connect(pr);pr.connect(a.destination);return true}
+  catch(e){micBlocked=true;return false}}
+function stopListen(){if(!L)return;try{L.pr.disconnect();L.src.disconnect();L.st.getTracks().forEach(t=>t.stop())}catch(e){}L=null}
+function onChunk(d){
+  if(!L)return;if(!M||!app.querySelector('.stage')){L.cap=false;return}
+  let t=0;for(let i=0;i<d.length;i++)t+=d[i]*d[i];const r=Math.sqrt(t/d.length);
+  if(talkingNow||M.busy||Date.now()<M.mute){L.cap=false;L.ch=[];L.prev=d;return}
+  if(!L.cap){if(r>Math.max(.02,L.noise*3)){L.cap=true;L.ch=L.prev?[L.prev,d]:[d];L.len=L.ch.reduce((n,c)=>n+c.length,0);L.quiet=0}else L.noise=L.noise*.95+r*.05;L.prev=d;return}
+  L.ch.push(d);L.len+=d.length;if(r<Math.max(.012,L.noise*2))L.quiet+=d.length;else L.quiet=0;
+  if(L.quiet>L.sr*.45||L.len>L.sr*2){const all=new Float32Array(L.len);let o=0;for(const c of L.ch){all.set(c,o);o+=c.length}L.cap=false;L.ch=[];judge(all,L.sr)}
+}
+function judge(x,sr){
+  if(!M||M.busy)return;const seg=voiced(x,sr,false);if(!seg||seg.length<sr*.15)return;
+  /* 小孩聲道短、聲音高：用三種頻率縮放各比一次，取最像的 */
+  const fs=[1,1.15,1.3].map(w=>feats(seg,sr,w)),ds=M.mons.filter(k=>TPL.has(k)).map(k=>[k,Math.min(...fs.map(f=>dtw(f,TPL.get(k))))]).sort((a,b)=>a[1]-b[1]);
+  if(ds.length<2||!TPL.has(M.lit))return;
+  const h=app.querySelector('.heard');if(h)h.textContent='手機聽起來像：'+D[ds[0][0]][0];
+  ds[0][0]===M.lit?monYes():monNo();
+}
+async function startMonsters(){
+  click();const rec=D.map((_,k)=>k).filter(k=>REC.has('k'+k));
+  M={round:0,total:5,pool:rec.length>=2?rec:G[0].slice(),busy:false,mute:0,mons:[],lit:-1,auto:false};
+  showMonsters('準備中…');
+  if(rec.length>=2){await Promise.all(M.pool.map(buildTpl));if(!M)return;M.auto=(await startListen())&&M.pool.filter(k=>TPL.has(k)).length>=2;if(M.auto)M.pool=M.pool.filter(k=>TPL.has(k))}
+  if(!M)return;monRound();
+}
+function showMonsters(note){
+  const auto=M.auto;
+  app.innerHTML=`<div class="top"><button class="icon" data-a="home" aria-label="回地圖">${I.home}</button><div class="dots">${Array.from({length:M.total},(_,j)=>`<i class="${j<M.round?'on':''}"></i>`).join('')}</div><button class="icon mic ${auto?'live':'off'}" data-a="mhint" aria-label="${auto?'正在聽':'沒開麥克風'}">${I.ear}</button></div>
+  <div class="stage">${M.mons.map((k,i)=>`<button class="mon ${k===M.lit?'lit':''}" data-a="mon" data-k="${k}" style="--c:${MCOL[(k*3)%MCOL.length]};--d:${i*.6}s" aria-label="${D[k][0]}小怪物"><span class="eyes"><i></i><i></i></span><b>${D[k][0]}</b><span class="feet"><i></i><i></i></span></button>`).join('')}</div>
+  <p class="heard">${note||''}</p>
+  <div class="pbar"><span>爸媽用</span><button data-a="mok">✓ 念對了</button><button data-a="mno">✗ 再試</button></div>`;
+}
+function monRound(){
+  if(!M)return;const n=M.round<2||M.pool.length<3?2:3;const pick=shuf(M.pool).slice(0,n);
+  M.mons=pick;M.lit=rnd(pick);M.busy=false;
+  let note='';
+  if(!M.auto)note=micBlocked?'這裡用不了麥克風，請爸媽聽她念，按下面的按鈕。':'先到家長頁錄 2 個以上注音的念法，手機才聽得懂；現在請爸媽按按鈕。';
+  showMonsters(note);
+  talk([[null,'念念看，發亮的小怪物是誰？']]);
+}
+function monYes(){
+  if(!M||M.busy)return;M.busy=true;const el=app.querySelector(`.mon[data-k="${M.lit}"]`);
+  if(el){el.classList.remove('huh');el.classList.add('yay')}chime();burst(el,20);
+  const pr=PRAISE.map((_,j)=>'p'+j).filter(x=>REC.has(x)),r=M.round;
+  setTimeout(()=>talk([pr.length?[rnd(pr),'']:[null,rnd(PRAISE)],kp(M.lit)],()=>{if(!M||M.round!==r)return;M.round++;M.round>=M.total?monFinish():monRound()}),300);
+}
+function monNo(){
+  if(!M||M.busy)return;M.busy=true;const el=app.querySelector(`.mon[data-k="${M.lit}"]`);
+  if(el)el.classList.add('huh');boop();
+  talk([[null,'再聽一次喔'],kp(M.lit)],()=>{if(!M)return;if(el)el.classList.remove('huh');M.busy=false});
+}
+function monFinish(){
+  stopListen();M=null;
+  app.innerHTML=`<div class="reward"><div class="prize">👾</div><div class="stars">⭐⭐⭐⭐⭐</div>
+  <div class="row"><button class="next again" data-a="mons" aria-label="再玩一次">${I.again}</button><button class="next" data-a="home" aria-label="回地圖">${I.play}</button></div></div>`;
+  fanfare();burst(app.querySelector('.prize'),30);talk([['sticker','好棒！小怪物都回家了！']]);
+}
+
 /* ---------- 點擊 ---------- */
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');if(!b)return;audio();
   const a=b.dataset.a;
   if(a==='close'){document.querySelectorAll('.over').forEach(o=>o.remove());return}
   if(a==='go'){click();unlockAudio();talk([['start','我們一起來玩注音吧！']]);showMap()}
-  else if(a==='home'){click();closeMic();showMap()}
+  else if(a==='home'){click();closeMic();stopListen();M=null;showMap()}
   else if(a==='lv'){click();startLevel(+b.dataset.i)}
   else if(a==='again'){click();startLevel(S.li)}
   else if(a==='replay'){if(!S||S.done)return;if(S.r!==undefined&&S.mode&&app.querySelector('.opts')){if(!S.busy)talk(promptParts())}else talk([kp(G[S.li][S.learn])])}
   else if(a==='lnext'){click();S.learn++;S.learn>=G[S.li].length?showRound():showLearn()}
   else if(a==='pick')pick(b);
   else if(a==='par'){}
+  else if(a==='mons'){startMonsters()}
+  else if(a==='mon'){if(M&&!M.busy)talk([kp(+b.dataset.k)])}
+  else if(a==='mok'){monYes()}
+  else if(a==='mno'){monNo()}
+  else if(a==='mhint'){}
   else if(a==='exp'){if(!recNow)exportAll()}
   else if(a==='polall'){if(!recNow)polishAll()}
   else if(a==='auto'){AUTO=!AUTO;try{localStorage.setItem('zhuyin-polish',AUTO?'on':'off')}catch(e){}showParent()}
