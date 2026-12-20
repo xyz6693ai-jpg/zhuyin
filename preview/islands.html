@@ -14,6 +14,8 @@ p.sub{text-align:center;margin:0 0 14px;color:#5b6b7b;font-size:15px}
 .isle .em{position:absolute;left:50%;top:16%;transform:translateX(-50%);font-size:34px}
 .isle .sym{position:absolute;left:50%;top:47%;transform:translateX(-50%);font-size:26px;font-weight:900;color:#243444;white-space:nowrap;letter-spacing:1px}
 .isle .stars{position:absolute;left:50%;bottom:4%;transform:translateX(-50%);font-size:14px;white-space:nowrap}
+.s1 .em{top:24%}.s1 .sym{top:53%}
+.s3 .stars{bottom:auto;top:66%}
 .s2 .sym{background:#fff;border-radius:12px;padding:0 8px;box-shadow:0 3px 0 #c99b5a;top:50%}
 .s3 .isle{animation:bob 3s ease-in-out infinite}.s3 .isle:nth-child(2){animation-delay:.7s}.s3 .isle:nth-child(3){animation-delay:1.4s}.s3 .isle:nth-child(4){animation-delay:2.1s}
 @keyframes bob{50%{transform:translateY(-6px)}}
@@ -33,9 +35,9 @@ const st=n=>'⭐'.repeat(n)+'<span style="opacity:.3">'+'⭐'.repeat(2-n)+'</spa
 const s1=(c,i)=>`<svg viewBox="0 0 200 184"><ellipse cx="100" cy="150" rx="96" ry="26" fill="#5fc3ee"/>
 <path class="wave" d="M14 152q12-8 24 0t24 0 24 0 24 0 24 0 24 0 24 0" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".8"/>
 <ellipse cx="100" cy="128" rx="84" ry="34" fill="#f6dc9a"/><ellipse cx="100" cy="116" rx="70" ry="28" fill="#7ccf6a"/>
-<path d="M${i%2?150:46} 120q-4-40 6-62" stroke="#a0662f" stroke-width="7" fill="none" stroke-linecap="round"/>
-<g transform="translate(${i%2?156:52} 58)" fill="#3fae4e"><path d="M0 0q-26-10-38 6q20-4 38-6z"/><path d="M0 0q26-10 38 6q-20-4-38-6z"/><path d="M0 0q-14-22-34-20q18 6 34 20z"/><path d="M0 0q14-22 34-20q-18 6-34 20z"/></g>
-<circle cx="${i%2?60:140}" cy="104" r="7" fill="${c}"/><circle cx="${i%2?72:128}" cy="110" r="5" fill="#fff"/></svg>`;
+<path d="M${i%2?168:32} 124q-4-40 6-62" stroke="#a0662f" stroke-width="7" fill="none" stroke-linecap="round"/>
+<g transform="translate(${i%2?174:38} 62)" fill="#3fae4e"><path d="M0 0q-26-10-38 6q20-4 38-6z"/><path d="M0 0q26-10 38 6q-20-4-38-6z"/><path d="M0 0q-14-22-34-20q18 6 34 20z"/><path d="M0 0q14-22 34-20q-18 6-34 20z"/></g>
+<circle cx="${i%2?42:158}" cy="128" r="7" fill="${c}"/><circle cx="${i%2?56:144}" cy="134" r="5" fill="#fff"/></svg>`;
 /* 2 圓胖卡通島（土色崖邊） */
 const s2=(c,i)=>`<svg viewBox="0 0 200 184"><ellipse cx="100" cy="160" rx="92" ry="18" fill="#6bc6ec"/>
 <path d="M18 104q0 50 82 56q82-6 82-56z" fill="#c98b4a"/><path d="M30 112q10 30 70 36q60-6 70-36" fill="none" stroke="#a96d33" stroke-width="5" stroke-linecap="round"/>
@@ -44,7 +46,7 @@ const s2=(c,i)=>`<svg viewBox="0 0 200 184"><ellipse cx="100" cy="160" rx="92" r
 <g fill="#fff"><circle cx="38" cy="104" r="5"/><circle cx="162" cy="100" r="5"/></g><g fill="${c}"><circle cx="38" cy="104" r="2.5"/><circle cx="162" cy="100" r="2.5"/></g></svg>`;
 /* 3 浮空小島 */
 const s3=(c,i)=>`<svg viewBox="0 0 200 184"><g fill="#fff" opacity=".9"><ellipse cx="${i%2?30:170}" cy="30" rx="22" ry="9"/><ellipse cx="${i%2?44:156}" cy="24" rx="14" ry="9"/></g>
-<path d="M24 100l38 50 22 24 16-14 18 18 20-30 38-48z" fill="#9a7b62"/><path d="M40 108l30 36 24 10 22-6 22-26 22-14z" fill="#7d6250"/>
+<path d="M24 100l30 46 26 34 20-12 20 14 22-36 34-46z" fill="#9a7b62"/><path d="M40 108l26 34 24 12 22-6 22-24 22-16z" fill="#7d6250"/><rect x="58" y="118" width="84" height="22" rx="11" fill="#fff" opacity=".85"/>
 <ellipse cx="100" cy="98" rx="80" ry="24" fill="#6fcf62"/><ellipse cx="100" cy="94" rx="80" ry="22" fill="#8fe07a"/>
 <circle cx="150" cy="80" r="8" fill="${c}"/><circle cx="50" cy="84" r="6" fill="${c}"/></svg>`;
 /* 4 海上小島＋燈塔小旗 */
