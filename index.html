@@ -36,7 +36,7 @@ h1{font-size:40px;line-height:1.05;margin:6px 0 2px;text-align:center;letter-spa
 .isle b{font-size:40px;line-height:1.1;letter-spacing:2px;font-weight:800}
 .isle .em{font-size:30px}
 .isle{position:relative}.isle .deco{position:absolute;right:10px;top:8px;font-size:24px}.isle .tn{font-size:13px;font-weight:800;color:#3b4a5a;margin-bottom:-4px}
-.isle.th{background:radial-gradient(ellipse at 50% 115%,#f6dc9a 0 32%,transparent 33%),var(--c)}
+.isle.th{background:radial-gradient(130% 34% at 50% 108%,#f6dc9a 0 62%,transparent 63%),var(--c)}
 .stars{font-size:20px;letter-spacing:2px;min-height:26px}
 .stars .off{opacity:.25}
 .nav{display:flex;gap:14px}
@@ -248,7 +248,7 @@ const THM=[['森林島','#bfe8a8','🌳','🦊'],['海洋島','#a9dcf5','🐚','
 let THEME=false;try{THEME=localStorage.getItem('zhuyin-theme')==='on'}catch(e){}
 const COL=['#ffd36b','#a8e6a1','#ffb3c1','#b9d7ff','#ffc58a','#d7c2ff','#9fe3df','#ffe08a','#c8ef9b','#ffb8a8'];
 const PRAISE=['好棒！','答對了！','你好厲害！','哇，找到了！','太棒了！'];
-const KEY='zhuyin-kid-v1',VER='12/20 08:55';
+const KEY='zhuyin-kid-v1',VER='12/20 09:00';
 let P={st:Array(G.length).fill(0)};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.st))P.st=G.map((_,i)=>s.st[i]|0)}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}};
