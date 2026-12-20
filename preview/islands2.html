@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>小島畫法挑選</title>
+<style>
+body{margin:0;font-family:-apple-system,"PingFang TC","Noto Sans TC",sans-serif;background:#eaf6ff;color:#2b3a4a;padding:14px 10px 40px}
+h1{font-size:24px;text-align:center;margin:4px 0}
+p.sub{text-align:center;margin:0 0 14px;color:#5b6b7b;font-size:15px}
+h2{font-size:20px;margin:0 0 2px;color:#123}.d{font-size:14px;color:#3a5a72;margin:0 0 10px}
+.sec{max-width:520px;margin:0 auto 22px}
+.sea{position:relative;border-radius:24px;padding:12px 8px;overflow:hidden;background:
+ radial-gradient(circle at 20% 30%,rgba(255,255,255,.18) 0 3px,transparent 4px) 0 0/46px 40px,
+ radial-gradient(circle at 70% 70%,rgba(255,255,255,.14) 0 2px,transparent 3px) 0 0/38px 34px,
+ linear-gradient(#59c3ef,#2f9fd8);box-shadow:0 5px 0 #2a7fb0}
+.sea .wv{position:absolute;left:-40px;right:-40px;height:14px;opacity:.5;animation:sw 4s ease-in-out infinite}
+@keyframes sw{50%{transform:translateX(30px)}}
+.map{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:6px 10px}
+.isle{position:relative;aspect-ratio:1/0.9}
+.isle svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.isle .f{position:absolute;font-size:22px;line-height:1}
+.isle .sym{position:absolute;left:50%;top:48%;transform:translate(-50%,-50%);font-size:24px;font-weight:900;color:#243444;white-space:nowrap;background:rgba(255,255,255,.92);border-radius:12px;padding:0 8px}
+.isle .nm{position:absolute;left:50%;bottom:2%;transform:translateX(-50%);font-size:12px;font-weight:800;color:#fff;white-space:nowrap;text-shadow:0 1px 2px rgba(0,0,0,.4)}
+.isle:nth-child(odd){transform:translateY(-4px)}.isle:nth-child(even){transform:translateY(8px)}
+.note{max-width:520px;margin:0 auto;font-size:14px;color:#5b6b7b;text-align:center}
+</style></head><body>
+<h1>海上小島：哪一種？</h1>
+<p class="sub">整片是海，每座島有自己的樣子。原本卡片那種不會動到。</p>
+<div id="out"></div>
+<p class="note">先畫前 6 座島給你看，挑好後 10 座都會做。</p>
+<script>
+/* 每座島：注音、名字、草地顏色、島上小東西（位置 x%,y%）*/
+const I=[['ㄅㄆㄇㄈ','森林島','#6cc45a',[['🌲',18,22],['🌳',70,18],['🦊',74,56]]],
+['ㄉㄊㄋㄌ','貝殼島','#f3d48a',[['🌴',16,20],['🐚',74,58],['🐬',78,10]]],
+['ㄍㄎㄏ','花園島','#8fd67a',[['🌷',16,26],['🌼',74,24],['🦋',70,58]]],
+['ㄐㄑㄒ','農場島','#a8d86a',[['🏠',14,20],['🌾',74,22],['🐮',70,56]]],
+['ㄓㄔㄕㄖ','冰雪島','#eef6ff',[['⛄',16,20],['❄️',76,20],['🐧',72,56]]],
+['ㄗㄘㄙ','草原島','#d4e86a',[['🌻',16,22],['🦒',72,14],['🌿',74,58]]]];
+const wave=(y)=>`<svg class="wv" style="top:${y}%" viewBox="0 0 400 14" preserveAspectRatio="none"><path d="M0 7q12-7 25 0t25 0 25 0 25 0 25 0 25 0 25 0 25 0 25 0 25 0 25 0 25 0 25 0 25 0 25 0 25 0" stroke="#fff" stroke-width="2.5" fill="none"/></svg>`;
+/* A 圓沙灘島 */
+const A=(g)=>`<svg viewBox="0 0 200 180"><ellipse cx="100" cy="98" rx="94" ry="66" fill="#fff" opacity=".35"/><ellipse cx="100" cy="96" rx="86" ry="60" fill="#f6dc9a"/><ellipse cx="100" cy="88" rx="72" ry="48" fill="${g}"/></svg>`;
+/* B 卡通厚土島 */
+const B=(g)=>`<svg viewBox="0 0 200 180"><ellipse cx="100" cy="142" rx="90" ry="20" fill="#1f86bd" opacity=".45"/><path d="M14 92q0 56 86 62q86-6 86-62z" fill="#c98b4a"/><path d="M26 104q12 34 74 40q62-6 74-40" fill="none" stroke="#a96d33" stroke-width="5" stroke-linecap="round"/><ellipse cx="100" cy="90" rx="86" ry="52" fill="${g}"/><ellipse cx="70" cy="70" rx="26" ry="10" fill="#fff" opacity=".25"/></svg>`;
+/* C 不規則形狀島（每座形狀不同）*/
+const SH=['M30 90q-10-40 40-56q40-14 80 4q40 20 24 62q-14 40-70 40q-64 0-74-50z','M24 96q0-50 56-58q30-26 70 0q34 18 26 56q-6 48-76 46q-70-2-76-44z','M36 80q10-46 70-46q64 4 66 54q2 48-70 52q-74 4-66-60z','M20 92q6-44 54-50q20-20 52-8q50 14 50 58q0 46-80 44q-80-2-76-44z','M32 98q-8-50 50-60q60-10 84 26q22 40-20 62q-40 20-82 6q-26-10-32-34z','M28 86q4-48 64-52q70-2 80 46q8 50-74 56q-74 4-70-50z'];
+const C=(g,i)=>`<svg viewBox="0 0 200 180"><path d="${SH[i]}" fill="#fff" opacity=".35" transform="translate(-6 -4) scale(1.06)"/><path d="${SH[i]}" fill="#f6dc9a"/><path d="${SH[i]}" fill="${g}" transform="translate(14 10) scale(.86)"/></svg>`;
+const S=[['1. 圓沙灘島','圓圓的島，外圈沙灘，海浪輕輕拍',A],['2. 卡通厚土島','胖胖的島下面有一層土，像浮在海上的蛋糕',B],['3. 形狀不一樣的島','每座島形狀都不同，比較像真的地圖',C]];
+document.getElementById('out').innerHTML=S.map(s=>`<div class="sec"><h2>${s[0]}</h2><p class="d">${s[1]}</p><div class="sea">${wave(8)}${wave(48)}${wave(86)}<div class="map">${I.map((d,i)=>`<div class="isle">${s[2](d[2],i)}${d[3].map(f=>`<span class="f" style="left:${f[1]}%;top:${f[2]}%">${f[0]}</span>`).join('')}<span class="sym">${d[0]}</span><span class="nm">${d[1]}</span></div>`).join('')}</div></div></div>`).join('');
+</script>
+</body></html>
