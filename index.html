@@ -100,6 +100,12 @@ h1{font-size:40px;line-height:1.05;margin:6px 0 2px;text-align:center;letter-spa
 .ttl{font-size:28px;font-weight:800}
 .over{position:fixed;inset:0;background:#22303f88;display:grid;place-items:center;z-index:5}
 .over .lcard{cursor:pointer}
+.stgbox{display:flex;gap:18px;padding:16px}
+.stgb{width:min(40vw,170px);aspect-ratio:3/4;border-radius:28px;background:var(--card);box-shadow:0 8px 0 var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer}
+.stgb:active{transform:translateY(6px);box-shadow:0 2px 0 var(--line)}
+.stgb .em{font-size:min(16vw,70px);line-height:1}.stgb .em img{width:1em;height:1em;border-radius:50%;object-fit:cover}
+.stgb .sym{font-size:min(10vw,44px);font-weight:900;color:#ff7a59}.stgb .sym.big{font-size:min(24vw,104px)}
+.stgb .ss{font-size:20px}.stgb.two{background:#fff8e1}
 /* parent */
 .nav .par{flex:0 0 78px;font-size:15px;color:var(--soft);position:relative;overflow:hidden;line-height:1.2}
 .par.holding::after{content:'';position:absolute;left:0;bottom:0;height:7px;background:var(--coral);animation:fill 1.5s linear forwards}
@@ -237,7 +243,7 @@ const G=[[0,1,2,3],[4,5,6,7],[8,9,10],[11,12,13],[14,15,16,17],[18,19,20],[21,22
 const STK=['🦄','🐬','🦋','🐧','🦒','🐼','🐙','🦖','🐳','🦊'];
 const COL=['#ffd36b','#a8e6a1','#ffb3c1','#b9d7ff','#ffc58a','#d7c2ff','#9fe3df','#ffe08a','#c8ef9b','#ffb8a8'];
 const PRAISE=['好棒！','答對了！','你好厲害！','哇，找到了！','太棒了！'];
-const KEY='zhuyin-kid-v1',VER='12/20 08:40';
+const KEY='zhuyin-kid-v1',VER='12/20 08:50';
 let P={st:Array(G.length).fill(0)};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.st))P.st=G.map((_,i)=>s.st[i]|0)}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}};
@@ -431,8 +437,13 @@ function showMap(){
   <div class="nav"><button data-a="stk"><span class="em">🦄</span>貼紙本</button><button data-a="chart"><span class="em">🔤</span>注音表</button><button class="par" data-a="par" aria-label="家長，按住兩秒">家長<br>按住${anyStale()?'<span class="dot"></span>':''}</button></div>
   <p class="tip">聲音用手機內建語音念；沒聲音請檢查靜音鍵和音量</p>`;
 }
-function startLevel(li){pickAll();
-  const g=G[li],mode=P.st[li]>=1?'sym':'pic';
+/* 過了第一階段後點島：讓小孩選要玩看圖（第一階段）還是只看注音（第二階段），重玩不扣星 */
+function pickStage(li){const g=G[li],k=g[0];
+  const o=document.createElement('div');o.className='over stg';o.dataset.a='close';
+  o.innerHTML=`<div class="stgbox"><button class="stgb" data-a="stg" data-i="${li}" data-m="pic" aria-label="第一階段 看圖"><span class="em">${pic(k)}</span><span class="sym">${D[k][0]}</span><span class="ss">⭐</span></button><button class="stgb two" data-a="stg" data-i="${li}" data-m="sym" aria-label="第二階段 只看注音"><span class="sym big">${D[k][0]}</span><span class="ss">${P.st[li]>=2?'⭐⭐':'<span style="opacity:.3">⭐⭐</span>'}</span></button></div>`;
+  document.body.appendChild(o);}
+function startLevel(li,m){pickAll();
+  const g=G[li],mode=m||(P.st[li]>=1?'sym':'pic');
   const len=g.length>=4?8:6;let seq=[];
   while(seq.length<len){for(const k of shuf(g)){if(seq.length<len&&seq[seq.length-1]!==k)seq.push(k)}}
   const nb=G[(li+1)%G.length];
@@ -834,8 +845,9 @@ document.addEventListener('click',e=>{
   if(a==='close'){document.querySelectorAll('.over').forEach(o=>o.remove());return}
   if(a==='go'){click();unlockAudio();talk([['start','我們一起來玩注音吧！']]);showMap()}
   else if(a==='home'){click();closeMic();stopListen();M=null;showMap()}
-  else if(a==='lv'){click();startLevel(+b.dataset.i)}
-  else if(a==='again'){click();startLevel(S.li)}
+  else if(a==='lv'){click();const i=+b.dataset.i;P.st[i]>=1?pickStage(i):startLevel(i)}
+  else if(a==='stg'){click();document.querySelectorAll('.over').forEach(o=>o.remove());startLevel(+b.dataset.i,b.dataset.m)}
+  else if(a==='again'){click();startLevel(S.li,S.mode)}
   else if(a==='replay'){if(!S||S.done)return;if(S.r!==undefined&&S.mode&&app.querySelector('.opts')){if(!S.busy)talk(promptParts())}else talk([kp(G[S.li][S.learn])])}
   else if(a==='lnext'){click();S.learn++;S.learn>=G[S.li].length?showRound():showLearn()}
   else if(a==='pick')pick(b);
