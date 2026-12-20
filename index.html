@@ -179,6 +179,11 @@ label.pb input{position:absolute;inset:0;opacity:0;width:100%;height:100%;font-s
 .tools button,.tools label{position:relative;overflow:hidden;border-radius:14px;background:var(--card);box-shadow:0 4px 0 var(--line);min-height:44px;display:grid;place-items:center;font-size:15px;font-weight:700;cursor:pointer;padding:4px}
 .tools .on{background:#d9f5df}
 .tools .span2{grid-column:1/-1}
+.prog h3{font-size:17px;margin:14px 4px 6px}.prog .none{font-size:14px;color:var(--soft);margin:4px}
+.pgrow{display:grid;grid-template-columns:48px 1fr 90px;gap:10px;align-items:center}
+.pgrow .py{font-size:32px;text-align:center;color:#e53920}.pgrow small{color:var(--soft)}
+.pgrow .bar{height:12px;border-radius:6px;background:#eee;overflow:hidden}.pgrow .bar i{display:block;height:100%;background:#ff8a6b}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 4px}.chips span{font-size:24px;font-weight:800;background:#d9f5df;border-radius:12px;padding:2px 10px}.chips.dim span{background:#eef2f6;color:#9aa8b6}
 .tools .warn{background:#ffd9d2;color:#c2311a}
 .sform{display:grid;gap:8px;margin:0 0 10px}
 .sform label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--soft);font-weight:700}
@@ -248,7 +253,7 @@ const THM=[['森林島','#bfe8a8','🌳','🦊'],['海洋島','#a9dcf5','🐚','
 let THEME=false;try{THEME=localStorage.getItem('zhuyin-theme')==='on'}catch(e){}
 const COL=['#ffd36b','#a8e6a1','#ffb3c1','#b9d7ff','#ffc58a','#d7c2ff','#9fe3df','#ffe08a','#c8ef9b','#ffb8a8'];
 const PRAISE=['好棒！','答對了！','你好厲害！','哇，找到了！','太棒了！'];
-const KEY='zhuyin-kid-v1',VER='12/20 09:00';
+const KEY='zhuyin-kid-v1',VER='12/20 11:15';
 let P={st:Array(G.length).fill(0)};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.st))P.st=G.map((_,i)=>s.st[i]|0)}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}};
@@ -472,9 +477,12 @@ function showRound(){
   <div class="opts n${opts.length}">${opts.map(k=>`<button class="opt ${S.mode==='sym'?'hide':''}" data-a="pick" data-k="${k}" aria-label="${D[k][0]}"><span class="sym">${D[k][0]}</span><span class="em">${pic(k)}</span></button>`).join('')}</div>`;
   setTimeout(()=>{if(S&&!S.busy)talk(promptParts())},350);
 }
+/* 學習進度：每個注音第一次作答對或錯，錯的話記下跟哪個搞混；只存在這支手機 */
+let STAT={};try{STAT=JSON.parse(localStorage.getItem('zhuyin-stats'))||{}}catch(e){}
+function statAdd(t,ok,k){if(S.seen&&S.seen[S.r])return;S.seen=S.seen||{};S.seen[S.r]=1;const x=STAT[t]=STAT[t]||{o:0,b:0,c:{}};if(ok)x.o++;else{x.b++;x.c[k]=(x.c[k]||0)+1}try{localStorage.setItem('zhuyin-stats',JSON.stringify(STAT))}catch(e){}}
 function pick(btn){
   if(!S||S.busy)return;
-  const k=+btn.dataset.k,t=S.seq[S.r];
+  const k=+btn.dataset.k,t=S.seq[S.r];statAdd(t,k===t,k);
   if(k===t){
     S.busy=true;btn.classList.add('yes');btn.classList.remove('hint');
     app.querySelectorAll('.opt').forEach(b=>{if(b!==btn)b.classList.add('dim')});
@@ -515,6 +523,17 @@ function showStkEdit(){
   app.insertAdjacentHTML('beforeend','<p class="ver">版本 '+VER+'</p>');
 }
 function stkSet(kind,t){stkMsg=[kind,t];if(app.querySelector('.krow'))showStkEdit()}
+function showProg(){
+  S=null;const rows=D.map((d,k)=>{const x=STAT[k]||{o:0,b:0,c:{}},n=x.o+x.b;const cf=Object.entries(x.c).sort((a,b)=>b[1]-a[1])[0];return {k,n,o:x.o,b:x.b,r:n?x.b/n:0,cf:cf?D[+cf[0]][0]:''}});
+  const hard=rows.filter(r=>r.n>=2&&r.b>=1&&r.r>=.3).sort((a,b)=>b.r-a.r||b.b-a.b).slice(0,8);
+  const good=rows.filter(r=>r.o>=3&&r.r<.2);const none=rows.filter(r=>!r.n);
+  app.innerHTML=`<div class="top"><button class="icon" data-a="stkback" aria-label="回爸媽設定">${I.home}</button><span class="ttl">學習進度</span><span style="width:60px"></span></div>
+  <div class="plist prog"><p class="note">只算每一題的第一次作答。錯的越多排越前面，這幾個可以多陪孩子念念。</p>
+  <h3>常點錯的</h3>${hard.length?hard.map(r=>`<div class="prow pgrow"><b class="py">${D[r.k][0]}</b><span>對 ${r.o}・錯 ${r.b}${r.cf?`<br><small>常跟 <b>${r.cf}</b> 搞混</small>`:''}</span><span class="bar"><i style="width:${Math.round(r.r*100)}%"></i></span></div>`).join(''):'<p class="none">還沒有常錯的，很棒！</p>'}
+  <h3>已經很熟了（${good.length}）</h3><div class="chips">${good.length?good.map(r=>`<span>${D[r.k][0]}</span>`).join(''):'<p class="none">再多玩幾次就會出現</p>'}</div>
+  <h3>還沒練到（${none.length}）</h3><div class="chips dim">${none.map(r=>`<span>${D[r.k][0]}</span>`).join('')}</div></div>`;
+  app.insertAdjacentHTML('beforeend','<p class="ver">版本 '+VER+'</p>');
+}
 function showStickers(){
   S=null;
   app.innerHTML=`<div class="top"><button class="icon" data-a="home" aria-label="回地圖">${I.home}</button><span class="ttl">貼紙本</span><span style="width:60px"></span></div>
@@ -558,7 +577,7 @@ function showParent(){
     :'每座島的注音可以換成家裡的照片（按「換圖」）。<br>按「錄」開始說，說完再按一次停（最長 7 秒）。錄好的聲音只存在這支手機，遊戲會先播你的聲音，沒錄的用手機語音。';
   app.innerHTML=`<div class="top"><button class="icon" data-a="home" aria-label="回地圖">${I.home}</button><span class="ttl">爸媽設定</span><span style="width:60px"></span></div>
   <p class="note">${note}${idb?'':'<br>這支手機不能保存錄音，關掉頁面就會消失。'}${ptab===0?'<br>答對時會隨機播一句鼓勵，接著播那個注音的念法。':''}${anyStale()?'<br><b style="color:#e53920">有紅點的分頁裡有要重錄的句子。</b>':''}</p>
-  <div class="tools"><button data-a="exp">匯出全部錄音</button><label>匯入錄音包<input type="file" data-pack="1" aria-label="選錄音包"></label><button data-a="polall">美化已存的</button><button data-a="auto" class="${AUTO?'on':''}">自動美化：${AUTO?'開':'關'}</button><button data-a="theme" class="${THEME?'on':''}">島的主題：${THEME?'開':'關'}</button><button data-a="stke">換貼紙</button><button data-a="std" class="span2">標準念法（${stdCount()}/37）</button><button data-a="clrst" class="span2 ${clrArm?'warn':''}">${clrArm?'再按一次就清除（錄音和照片會留著）':'清除過關紀錄'}</button></div>
+  <div class="tools"><button data-a="exp">匯出全部錄音</button><label>匯入錄音包<input type="file" data-pack="1" aria-label="選錄音包"></label><button data-a="polall">美化已存的</button><button data-a="auto" class="${AUTO?'on':''}">自動美化：${AUTO?'開':'關'}</button><button data-a="theme" class="${THEME?'on':''}">島的主題：${THEME?'開':'關'}</button><button data-a="stke">換貼紙</button><button data-a="prog" class="span2">孩子學習進度</button><button data-a="std" class="span2">標準念法（${stdCount()}/37）</button><button data-a="clrst" class="span2 ${clrArm?'warn':''}">${clrArm?'再按一次就清除星星和進度（錄音照片會留著）':'清除過關紀錄'}</button></div>
   ${pmsg?`<p class="msg ${pmsg[0]}">${pmsg[1]}</p>`:''}<div class="tabs">${['鼓勵和提示',...G.map(g=>g.map(k=>D[k][0]).join(''))].map((t,i)=>`<button class="${i===ptab?'on':''}" data-a="ptab" data-i="${i}">${t}${i>0&&G[i-1].some(kStale)?'<span class="dot"></span>':''}</button>`).join('')}</div>
   <div class="plist">${ptab===0?slotsOf(0).map(prow).join(''):G[ptab-1].map(grpHtml).join('')}</div>`;
   const nl=app.querySelector('.plist');if(nl)nl.scrollTop=sc;
@@ -881,11 +900,12 @@ document.addEventListener('click',e=>{
   else if(a==='stdexp'){stdExport()}
   else if(a==='stddel'){if(confirm('刪掉全部標準念法？')){D.forEach((_,k)=>{delRec('std'+k);TPL.delete(k)});stdSet('ok','已刪掉。')}}
   else if(a==='clrst'){clearTimeout(clrTm);if(!clrArm){clrArm=true;clrTm=setTimeout(()=>{clrArm=false;if(app.querySelector('.plist'))showParent()},5000);showParent();return}
-    clrArm=false;P.st=G.map(()=>0);save();setMsg('ok','過關紀錄清好了，每座島的星星都歸零。錄音、照片和例詞都還在。')}
+    clrArm=false;P.st=G.map(()=>0);save();STAT={};try{localStorage.removeItem('zhuyin-stats')}catch(e){}setMsg('ok','過關紀錄和學習進度清好了，每座島的星星都歸零。錄音、照片和例詞都還在。')}
   else if(a==='stke'){if(!recNow){stkMsg=null;showStkEdit()}}
   else if(a==='stkback'){showParent()}
   else if(a==='stkdel'){const i=+b.dataset.i;delRec('stk'+i);stkSet('ok','第 '+(i+1)+' 島的貼紙還原了。')}
   else if(a==='theme'){THEME=!THEME;try{localStorage.setItem('zhuyin-theme',THEME?'on':'off')}catch(e){}setMsg('ok',THEME?'主題島開了：每座島有自己的主題，貼紙也跟著主題換。':'回到簡單版：島和貼紙都是原本的樣子。')}
+  else if(a==='prog'){if(!recNow)showProg()}
   else if(a==='exp'){if(!recNow)exportAll()}
   else if(a==='polall'){if(!recNow)polishAll()}
   else if(a==='auto'){AUTO=!AUTO;try{localStorage.setItem('zhuyin-polish',AUTO?'on':'off')}catch(e){}showParent()}
