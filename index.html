@@ -164,6 +164,7 @@ label.pb input{position:absolute;inset:0;opacity:0;width:100%;height:100%;font-s
 .tools button,.tools label{position:relative;overflow:hidden;border-radius:14px;background:var(--card);box-shadow:0 4px 0 var(--line);min-height:44px;display:grid;place-items:center;font-size:15px;font-weight:700;cursor:pointer;padding:4px}
 .tools .on{background:#d9f5df}
 .tools .span2{grid-column:1/-1}
+.tools .warn{background:#ffd9d2;color:#c2311a}
 .sform{display:grid;gap:8px;margin:0 0 10px}
 .sform label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--soft);font-weight:700}
 .sform input,.sform select{font:inherit;font-size:17px;color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:8px 10px;background:#fff}
@@ -229,7 +230,7 @@ const G=[[0,1,2,3],[4,5,6,7],[8,9,10],[11,12,13],[14,15,16,17],[18,19,20],[21,22
 const STK=['🦄','🐬','🦋','🐧','🦒','🐼','🐙','🦖','🐳','🦊'];
 const COL=['#ffd36b','#a8e6a1','#ffb3c1','#b9d7ff','#ffc58a','#d7c2ff','#9fe3df','#ffe08a','#c8ef9b','#ffb8a8'];
 const PRAISE=['好棒！','答對了！','你好厲害！','哇，找到了！','太棒了！'];
-const KEY='zhuyin-kid-v1',VER='12/20 08:10';
+const KEY='zhuyin-kid-v1',VER='12/20 08:15';
 let P={st:Array(G.length).fill(0)};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.st))P.st=G.map((_,i)=>s.st[i]|0)}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}};
@@ -493,7 +494,7 @@ function popCard(k){
 /* ---------- 家長：錄音 ---------- */
 const SLOTS=[['start','開始時','我們一起來玩注音吧！'],['p0','答對 1','好棒！'],['p1','答對 2','答對了！'],['p2','答對 3','你好厲害！'],['p3','答對 4','哇，找到了！'],['p4','答對 5','太棒了！'],['retry','答錯時','再找找看'],['sticker','過關時','好棒！你拿到一張貼紙！'],
   ...D.flatMap((d,k)=>[['k'+k,d[0]+' 念法',`${d[0]}，${ORIGW[k]}的${d[0]}`],['q'+k,d[0]+' 問題',`${ORIGW[k]}的${d[0]}在哪裡？`]])];
-let ptab=0,micStream=null,recNow=null,pmsg=null;
+let ptab=0,micStream=null,recNow=null,pmsg=null;let clrArm=false,clrTm=0;
 let micBlocked=!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder);
 try{if(document.featurePolicy&&!document.featurePolicy.allowsFeature('microphone'))micBlocked=true}catch(e){}
 function slotsOf(t){return SLOTS.slice(0,8)}
@@ -521,7 +522,7 @@ function showParent(){
     :'每座島的注音可以換成家裡的照片（按「換圖」）。<br>按「錄」開始說，說完再按一次停（最長 7 秒）。錄好的聲音只存在這支手機，遊戲會先播你的聲音，沒錄的用手機語音。';
   app.innerHTML=`<div class="top"><button class="icon" data-a="home" aria-label="回地圖">${I.home}</button><span class="ttl">爸媽設定</span><span style="width:60px"></span></div>
   <p class="note">${note}${idb?'':'<br>這支手機不能保存錄音，關掉頁面就會消失。'}${ptab===0?'<br>答對時會隨機播一句鼓勵，接著播那個注音的念法。':''}${anyStale()?'<br><b style="color:#e53920">有紅點的分頁裡有要重錄的句子。</b>':''}</p>
-  <div class="tools"><button data-a="exp">匯出全部錄音</button><label>匯入錄音包<input type="file" data-pack="1" aria-label="選錄音包"></label><button data-a="polall">美化已存的</button><button data-a="auto" class="${AUTO?'on':''}">自動美化：${AUTO?'開':'關'}</button><button data-a="std" class="span2">標準念法（${stdCount()}/37）</button></div>
+  <div class="tools"><button data-a="exp">匯出全部錄音</button><label>匯入錄音包<input type="file" data-pack="1" aria-label="選錄音包"></label><button data-a="polall">美化已存的</button><button data-a="auto" class="${AUTO?'on':''}">自動美化：${AUTO?'開':'關'}</button><button data-a="std" class="span2">標準念法（${stdCount()}/37）</button><button data-a="clrst" class="span2 ${clrArm?'warn':''}">${clrArm?'再按一次就清除（錄音和照片會留著）':'清除過關紀錄'}</button></div>
   ${pmsg?`<p class="msg ${pmsg[0]}">${pmsg[1]}</p>`:''}<div class="tabs">${['鼓勵',...G.map(g=>g.map(k=>D[k][0]).join(''))].map((t,i)=>`<button class="${i===ptab?'on':''}" data-a="ptab" data-i="${i}">${t}${i>0&&G[i-1].some(kStale)?'<span class="dot"></span>':''}</button>`).join('')}</div>
   <div class="plist">${ptab===0?slotsOf(0).map(prow).join(''):G[ptab-1].map(grpHtml).join('')}</div>`;
   const nl=app.querySelector('.plist');if(nl)nl.scrollTop=sc;
@@ -840,6 +841,8 @@ document.addEventListener('click',e=>{
   else if(a==='stdplay'){talk([['std'+b.dataset.k,'']])}
   else if(a==='stdexp'){stdExport()}
   else if(a==='stddel'){if(confirm('刪掉全部標準念法？')){D.forEach((_,k)=>{delRec('std'+k);TPL.delete(k)});stdSet('ok','已刪掉。')}}
+  else if(a==='clrst'){clearTimeout(clrTm);if(!clrArm){clrArm=true;clrTm=setTimeout(()=>{clrArm=false;if(app.querySelector('.plist'))showParent()},5000);showParent();return}
+    clrArm=false;P.st=G.map(()=>0);save();setMsg('ok','過關紀錄清好了，每座島的星星都歸零。錄音、照片和例詞都還在。')}
   else if(a==='exp'){if(!recNow)exportAll()}
   else if(a==='polall'){if(!recNow)polishAll()}
   else if(a==='auto'){AUTO=!AUTO;try{localStorage.setItem('zhuyin-polish',AUTO?'on':'off')}catch(e){}showParent()}
