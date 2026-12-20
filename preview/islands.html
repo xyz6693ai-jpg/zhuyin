@@ -21,12 +21,22 @@ p.sub{text-align:center;margin:0 0 14px;color:#5b6b7b;font-size:15px}
 @keyframes bob{50%{transform:translateY(-6px)}}
 .s4 .sym{top:52%}
 .wave{animation:wv 2.4s ease-in-out infinite}@keyframes wv{50%{transform:translateX(4px)}}
+.cmp h2{font-size:22px;text-align:center;margin:24px 0 4px}.cmp p{text-align:center;margin:0 0 12px;color:#5b6b7b;font-size:15px}
+.tsec{border-radius:22px;padding:12px 10px 14px;margin:0 auto 18px;max-width:520px;background:#fff;box-shadow:0 5px 0 #c9dcec}
+.tsec h3{font-size:20px;margin:0 0 2px}.tsec .d{font-size:14px;color:#5b6b7b;margin:0 0 10px}
+.tmap{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tcard{border-radius:18px;padding:6px 6px 8px;text-align:center}
+.tcard .isle{width:100%}.tname{font-size:15px;font-weight:800;margin:-4px 0 4px}
+.tstk{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:#5b6b7b}
+.tstk b{font-size:30px;font-weight:400;filter:drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(0 3px 3px rgba(0,0,0,.25));transform:rotate(-8deg)}
 .note{max-width:520px;margin:0 auto;font-size:14px;color:#5b6b7b;text-align:center}
 </style></head><body>
 <h1>小島要畫成哪一種？</h1>
 <p class="sub">每種都畫了前 4 座島，手機直的看</p>
 <div id="out"></div>
 <p class="note">挑好後 10 座島都會換成那一種，點島玩的方式不變。</p>
+<div class="cmp"><h2>另外：島要不要分主題？</h2><p>下面兩種都用第 1 種畫法示範</p></div>
+<div id="themes"></div>
 <script>
 const I=[['👨','ㄅㄆㄇㄈ',2],['🐘','ㄉㄊㄋㄌ',1],['🐶','ㄍㄎㄏ',0],['🐔','ㄐㄑㄒ',0]];
 const COL=['#ffd36b','#a8e6a1','#ffb3c1','#b9d7ff'];
@@ -57,5 +67,11 @@ const s4=(c,i)=>`<svg viewBox="0 0 200 184"><rect x="0" y="120" width="200" heig
 <line x1="${i%2?156:44}" y1="70" x2="${i%2?156:44}" y2="118" stroke="#8a5a2b" stroke-width="4"/><path d="M${i%2?156:44} 70l${i%2?-22:22} 8l${i%2?22:-22} 8z" fill="${c}"/></svg>`;
 const S=[['1. 沙灘椰子樹','藍藍的海、沙灘和一棵椰子樹，海浪會動',s1],['2. 圓胖卡通島','胖胖圓圓的草地，下面是土色小崖，名字放在白色牌子上',s2],['3. 浮在天上的島','島飄在雲旁邊，下面是石頭，會慢慢上下飄',s3],['4. 海上小山島','小山丘在海中間，插一面彩色小旗，海浪會動',s4]];
 document.getElementById('out').innerHTML=S.map((x,si)=>`<div class="sec s${si+1}"><h2>${x[0]}</h2><p class="d">${x[1]}</p><div class="map">${I.map((d,i)=>`<div class="isle">${x[2](COL[i],i)}<span class="em">${d[0]}</span><span class="sym">${d[1]}</span><span class="stars">${st(d[2])}</span></div>`).join('')}</div></div>`).join('');
+
+const TH=[['森林島','#5fbf55','🌳','🦊','#e7f6df'],['海洋島','#4fb8e6','🐚','🐬','#dff2fb'],['花園島','#f39ac0','🌷','🦋','#fde7f0'],['農場島','#e5b552','🌾','🐮','#fbf1da']];
+const isl=(c,i,deco)=>`<div class="isle">${s1(c,i).replace('fill="#7ccf6a"','fill="'+c+'"')}<span class="em">${I[i][0]}</span><span class="sym">${I[i][1]}</span>${deco?`<span style="position:absolute;left:${i%2?'18%':'70%'};top:42%;font-size:22px">${deco}</span>`:''}</div>`;
+const STK=['🦄','🐬','🦋','🐧'];
+document.getElementById('themes').innerHTML=`<div class="tsec"><h3>A. 主題島</h3><p class="d">每座島一個主題，草地顏色、小裝飾和拿到的貼紙都搭那個主題</p><div class="tmap">${TH.map((t,i)=>`<div class="tcard" style="background:${t[4]}">${isl(t[1],i,t[2])}<div class="tname">${t[0]}</div><span class="tstk">過關貼紙 <b>${t[3]}</b></span></div>`).join('')}</div></div>
+<div class="tsec"><h3>B. 簡單版</h3><p class="d">跟現在一樣不分主題，島都長一樣，貼紙也不特別搭</p><div class="tmap">${I.map((d,i)=>`<div class="tcard" style="background:#eef6fc">${isl('#7ccf6a',i,'')}<div class="tname">第 ${i+1} 島</div><span class="tstk">過關貼紙 <b>${STK[i]}</b></span></div>`).join('')}</div></div>`;
 </script>
 </body></html>
