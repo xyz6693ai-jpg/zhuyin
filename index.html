@@ -120,6 +120,8 @@ img.pic{width:1.1em;height:1.1em;object-fit:cover;border-radius:50%;vertical-ali
 .cview img{position:absolute;left:0;top:0;transform-origin:0 0;max-width:none;user-select:none;-webkit-user-drag:none;pointer-events:none}
 .cring{position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 999px rgba(0,0,0,.55);border:3px solid #fff;pointer-events:none}
 .zrow{align-items:center}.zrow span{flex:2;text-align:center;font-size:13px;color:var(--soft)}.zrow button{flex:0 0 56px;font-size:28px}
+.zrow .rot{flex:1;font-size:30px}
+.chint{margin:-4px 0 0;text-align:center;font-size:13px;color:var(--soft)}
 .mw{color:#c2410c;font-size:14px;min-height:20px;margin:0}
 .mrow{display:flex;gap:10px}.mrow button{flex:1;border-radius:16px;min-height:50px;font-weight:800;font-size:18px;background:var(--sky2)}.mrow .pri{background:var(--grass);color:#fff}
 .sgrp{position:relative;display:flex;align-items:center;gap:10px;background:var(--card);border-radius:20px;padding:10px 14px;box-shadow:0 4px 0 var(--line);min-height:64px;text-align:start;width:100%}
@@ -227,7 +229,7 @@ const G=[[0,1,2,3],[4,5,6,7],[8,9,10],[11,12,13],[14,15,16,17],[18,19,20],[21,22
 const STK=['🦄','🐬','🦋','🐧','🦒','🐼','🐙','🦖','🐳','🦊'];
 const COL=['#ffd36b','#a8e6a1','#ffb3c1','#b9d7ff','#ffc58a','#d7c2ff','#9fe3df','#ffe08a','#c8ef9b','#ffb8a8'];
 const PRAISE=['好棒！','答對了！','你好厲害！','哇，找到了！','太棒了！'];
-const KEY='zhuyin-kid-v1',VER='12/20 04:20';
+const KEY='zhuyin-kid-v1',VER='12/20 08:10';
 let P={st:Array(G.length).fill(0)};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.st))P.st=G.map((_,i)=>s.st[i]|0)}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}};
@@ -550,30 +552,38 @@ function cropImg(f){return new Promise((res,rej)=>{const u=URL.createObjectURL(f
   im.onload=()=>{
     const o=document.createElement('div');o.className='modal crop';
     o.innerHTML=`<div class="mbox"><b class="mt">把臉對進圓圈裡</b><div class="cview"><img alt=""><div class="cring"></div></div>
-    <div class="mrow zrow"><button data-z="-1" aria-label="縮小">−</button><span>拖動移位置，兩指縮放</span><button data-z="1" aria-label="放大">＋</button></div>
+    <div class="mrow zrow"><button data-z="-1" aria-label="縮小">−</button><button data-r="1" aria-label="轉 90 度" class="rot">⟳</button><button data-z="1" aria-label="放大">＋</button></div>
+    <p class="chint">拖動移位置，兩指縮放、轉動</p>
     <div class="mrow"><button data-c="0">取消</button><button data-c="1" class="pri">確定</button></div></div>`;
     document.body.appendChild(o);
     const view=o.querySelector('.cview'),img=o.querySelector('.cview img');img.src=u;
-    const V=view.clientWidth||280,w=im.naturalWidth,h=im.naturalHeight,s0=Math.max(V/w,V/h);
-    let s=s0,tx=(V-w*s)/2,ty=(V-h*s)/2;
-    const clamp=()=>{s=Math.min(Math.max(s,s0),s0*6);tx=Math.min(0,Math.max(V-w*s,tx));ty=Math.min(0,Math.max(V-h*s,ty))};
-    const draw=()=>{clamp();img.style.transform=`translate(${tx}px,${ty}px) scale(${s})`};
-    const zoomAt=(ns,mx,my)=>{const old=s;s=Math.min(Math.max(ns,s0),s0*6);tx=mx-(mx-tx)*(s/old);ty=my-(my-ty)*(s/old);draw()};
+    const V=view.clientWidth||280,w=im.naturalWidth,h=im.naturalHeight,s0=V/Math.min(w,h);
+    img.style.width=w+'px';img.style.height=h+'px';
+    /* 照片中心在框裡的位置 cx,cy、縮放 s、角度 a（弧度） */
+    let s=s0,a=0,cx=V/2,cy=V/2;
+    const clamp=()=>{s=Math.min(Math.max(s,s0),s0*6);const dx=V/2-cx,dy=V/2-cy,c=Math.cos(a),n=Math.sin(a);
+      let lx=dx*c+dy*n,ly=-dx*n+dy*c;const mx=Math.max(0,w*s/2-V/2),my=Math.max(0,h*s/2-V/2);
+      lx=Math.min(mx,Math.max(-mx,lx));ly=Math.min(my,Math.max(-my,ly));cx=V/2-(lx*c-ly*n);cy=V/2-(lx*n+ly*c)};
+    const draw=()=>{clamp();img.style.transform=`translate(${cx}px,${cy}px) rotate(${a}rad) scale(${s}) translate(${-w/2}px,${-h/2}px)`};
+    /* 以 (mx,my) 為中心縮放 k 倍、轉 da */
+    const around=(k,da,mx,my)=>{const ns=Math.min(Math.max(s*k,s0),s0*6);k=ns/s;s=ns;const vx=(cx-mx)*k,vy=(cy-my)*k,c=Math.cos(da),n=Math.sin(da);cx=mx+vx*c-vy*n;cy=my+vx*n+vy*c;a+=da;draw()};
     draw();
     const P=new Map();let last=null;
     const pos=e=>{const r=view.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]};
-    view.addEventListener('pointerdown',e=>{view.setPointerCapture(e.pointerId);P.set(e.pointerId,pos(e));last=null});
+    view.addEventListener('pointerdown',e=>{try{view.setPointerCapture(e.pointerId)}catch(x){}P.set(e.pointerId,pos(e));last=null});
     view.addEventListener('pointermove',e=>{if(!P.has(e.pointerId))return;const prev=P.get(e.pointerId),cur=pos(e);P.set(e.pointerId,cur);
-      if(P.size===1){tx+=cur[0]-prev[0];ty+=cur[1]-prev[1];draw()}
-      else if(P.size>=2){const [a,b]=[...P.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),m=[(a[0]+b[0])/2,(a[1]+b[1])/2];if(last){zoomAt(s*d/last.d,m[0],m[1]);tx+=m[0]-last.m[0];ty+=m[1]-last.m[1];draw()}last={d,m}}});
+      if(P.size===1){cx+=cur[0]-prev[0];cy+=cur[1]-prev[1];draw()}
+      else if(P.size>=2){const [p,q]=[...P.values()],d=Math.hypot(p[0]-q[0],p[1]-q[1]),an=Math.atan2(q[1]-p[1],q[0]-p[0]),m=[(p[0]+q[0])/2,(p[1]+q[1])/2];
+        if(last&&d>10){let da=an-last.an;if(da>Math.PI)da-=2*Math.PI;if(da<-Math.PI)da+=2*Math.PI;cx+=m[0]-last.m[0];cy+=m[1]-last.m[1];around(d/last.d,da,m[0],m[1])}last={d,an,m}}});
     const up=e=>{P.delete(e.pointerId);last=null};view.addEventListener('pointerup',up);view.addEventListener('pointercancel',up);
-    view.addEventListener('wheel',e=>{e.preventDefault();const p=pos(e);zoomAt(s*(e.deltaY<0?1.1:.9),p[0],p[1])},{passive:false});
-    o.addEventListener('click',e=>{const z=e.target.closest('[data-z]'),c=e.target.closest('[data-c]');
-      if(z){zoomAt(s*(z.dataset.z==='1'?1.2:1/1.2),V/2,V/2);return}
+    view.addEventListener('wheel',e=>{e.preventDefault();const p=pos(e);around(e.deltaY<0?1.1:1/1.1,0,p[0],p[1])},{passive:false});
+    o.addEventListener('click',e=>{const z=e.target.closest('[data-z]'),r=e.target.closest('[data-r]'),c=e.target.closest('[data-c]');
+      if(z){around(z.dataset.z==='1'?1.2:1/1.2,0,V/2,V/2);return}
+      if(r){/* 轉到下一個 90 度 */const q=Math.PI/2,t=(Math.floor(a/q+1e-6)+1)*q;around(1,t-a,V/2,V/2);return}
       if(!c)return;e.stopPropagation();
       if(c.dataset.c==='0'){o.remove();URL.revokeObjectURL(u);res(null);return}
-      try{const out=480,cv=document.createElement('canvas');cv.width=out;cv.height=out;const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,out,out);
-        g.drawImage(im,-tx/s,-ty/s,V/s,V/s,0,0,out,out);o.remove();URL.revokeObjectURL(u);cv.toBlob(b=>b?res(b):rej(new Error('blob')),'image/jpeg',.88)}catch(err){o.remove();URL.revokeObjectURL(u);rej(err)}});
+      try{const out=480,k=out/V,cv=document.createElement('canvas');cv.width=out;cv.height=out;const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,out,out);
+        g.translate(cx*k,cy*k);g.rotate(a);g.scale(s*k,s*k);g.drawImage(im,-w/2,-h/2);o.remove();URL.revokeObjectURL(u);cv.toBlob(b=>b?res(b):rej(new Error('blob')),'image/jpeg',.88)}catch(err){o.remove();URL.revokeObjectURL(u);rej(err)}});
   };im.src=u})}
 async function exportAll(){
   const keys=[...REC.keys()].filter(okKey);
