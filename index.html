@@ -89,7 +89,9 @@ h1{font-size:40px;line-height:1.05;margin:6px 0 2px;text-align:center;letter-spa
 .grid button:active{transform:translateY(4px);box-shadow:0 1px 0 var(--line)}
 .grid .st{font-size:min(13vw,56px);font-weight:400}
 .grid .st.no{opacity:.3;filter:grayscale(1)}
-.stki{width:1em;height:1em;border-radius:50%;object-fit:cover;border:.06em solid #fff;box-shadow:0 .04em .1em rgba(0,0,0,.25);vertical-align:middle;display:inline-block}
+/* 白邊貼紙：白色外框、歪歪貼著 */
+.stkw{display:inline-block;line-height:1;transform:rotate(var(--r,0deg));filter:drop-shadow(.055em 0 0 #fff) drop-shadow(-.055em 0 0 #fff) drop-shadow(0 .055em 0 #fff) drop-shadow(0 -.055em 0 #fff) drop-shadow(0 .07em .07em rgba(0,0,0,.28))}
+.stki{width:1em;height:1em;border-radius:50%;object-fit:cover;vertical-align:middle;display:block}
 .krow{display:grid;grid-template-columns:52px 1fr 56px 64px;gap:8px;align-items:center}
 .krow .kpv{font-size:44px;text-align:center;line-height:1}
 .krow b{font-size:15px}
@@ -235,7 +237,7 @@ const G=[[0,1,2,3],[4,5,6,7],[8,9,10],[11,12,13],[14,15,16,17],[18,19,20],[21,22
 const STK=['🦄','🐬','🦋','🐧','🦒','🐼','🐙','🦖','🐳','🦊'];
 const COL=['#ffd36b','#a8e6a1','#ffb3c1','#b9d7ff','#ffc58a','#d7c2ff','#9fe3df','#ffe08a','#c8ef9b','#ffb8a8'];
 const PRAISE=['好棒！','答對了！','你好厲害！','哇，找到了！','太棒了！'];
-const KEY='zhuyin-kid-v1',VER='12/20 08:35';
+const KEY='zhuyin-kid-v1',VER='12/20 08:40';
 let P={st:Array(G.length).fill(0)};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.st))P.st=G.map((_,i)=>s.st[i]|0)}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}};
@@ -485,7 +487,7 @@ function showChart(){pickAll();
   <div class="grid">${D.map((d,k)=>`<button data-a="ch" data-k="${k}" aria-label="${d[0]}">${d[0]}</button>`).join('')}</div>`;
 }
 /* 貼紙：家長換過就用家長的圖，沒換用預設 */
-const stk=i=>REC.has('stk'+i)?`<img class="stki" src="${REC.get('stk'+i)}" alt="">`:STK[i];
+const stk=i=>`<span class="stkw" style="--r:${i%2?7:-8}deg">${REC.has('stk'+i)?`<img class="stki" src="${REC.get('stk'+i)}" alt="">`:STK[i]}</span>`;
 let stkMsg=null;
 function showStkEdit(){
   S=null;const old=app.querySelector('.plist'),sc=old?old.scrollTop:0;
