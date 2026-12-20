@@ -89,6 +89,11 @@ h1{font-size:40px;line-height:1.05;margin:6px 0 2px;text-align:center;letter-spa
 .grid button:active{transform:translateY(4px);box-shadow:0 1px 0 var(--line)}
 .grid .st{font-size:min(13vw,56px);font-weight:400}
 .grid .st.no{opacity:.3;filter:grayscale(1)}
+.stki{width:1em;height:1em;border-radius:50%;object-fit:cover;border:.06em solid #fff;box-shadow:0 .04em .1em rgba(0,0,0,.25);vertical-align:middle;display:inline-block}
+.krow{display:grid;grid-template-columns:52px 1fr 56px 64px;gap:8px;align-items:center}
+.krow .kpv{font-size:44px;text-align:center;line-height:1}
+.krow b{font-size:15px}
+.krow label{position:relative;overflow:hidden}.krow label input{position:absolute;inset:0;opacity:0;font-size:16px}
 .grid .st.gold{box-shadow:0 5px 0 #e0a800,0 0 0 4px var(--sun)}
 .ttl{font-size:28px;font-weight:800}
 .over{position:fixed;inset:0;background:#22303f88;display:grid;place-items:center;z-index:5}
@@ -230,7 +235,7 @@ const G=[[0,1,2,3],[4,5,6,7],[8,9,10],[11,12,13],[14,15,16,17],[18,19,20],[21,22
 const STK=['🦄','🐬','🦋','🐧','🦒','🐼','🐙','🦖','🐳','🦊'];
 const COL=['#ffd36b','#a8e6a1','#ffb3c1','#b9d7ff','#ffc58a','#d7c2ff','#9fe3df','#ffe08a','#c8ef9b','#ffb8a8'];
 const PRAISE=['好棒！','答對了！','你好厲害！','哇，找到了！','太棒了！'];
-const KEY='zhuyin-kid-v1',VER='12/20 08:15';
+const KEY='zhuyin-kid-v1',VER='12/20 08:35';
 let P={st:Array(G.length).fill(0)};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.st))P.st=G.map((_,i)=>s.st[i]|0)}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}};
@@ -289,7 +294,7 @@ const keyK=key=>{const p=parseKey(key);return p&&p.t!=='img'?p.k:-1};
 const wordOf=key=>{const p=parseKey(key);return p?vget(p.k,p.id).w:''};
 function stale(key){const p=parseKey(key);if(!p||p.t==='img'||!REC.has(key))return false;const exp=vget(p.k,p.id).w,w=RW[key]||(p.id==='0'?(OLDW[D[p.k][0]]||ORIGW[p.k]):exp);return w!==exp}
 const kStale=k=>vlist(k).some(v=>stale('k'+k+sfx(v.id))||stale('q'+k+sfx(v.id)));
-const anyStale=()=>SLOTS.slice(0,8).some(z=>stale(z[0]))||D.some((_,k)=>kStale(k));
+const anyStale=()=>SLOTS.slice(0,NSLOT).some(z=>stale(z[0]))||D.some((_,k)=>kStale(k));
 function delRec(key){setWord(key,null);if(REC.has(key))URL.revokeObjectURL(REC.get(key));REC.delete(key);try{idb&&idb.transaction('r','readwrite').objectStore('r').delete(key)}catch(e){}}
 
 let sayId=0;
@@ -468,7 +473,7 @@ function pick(btn){
 }
 function finish(){
   const li=S.li,earned=S.mode==='pic'?1:2;P.st[li]=Math.max(P.st[li],earned);save();
-  app.innerHTML=`<div class="reward"><div class="prize">${STK[li]}</div><div class="stars">${stars(P.st[li])}</div>
+  app.innerHTML=`<div class="reward"><div class="prize">${stk(li)}</div><div class="stars">${stars(P.st[li])}</div>
   <div class="row"><button class="next again" data-a="again" aria-label="再玩一次">${I.again}</button><button class="next" data-a="home" aria-label="回地圖">${I.play}</button></div></div>`;
   fanfare();burst(app.querySelector('.prize'),30);
   talk([['sticker',earned===2?'太厲害了！你拿到兩顆星星！':'好棒！你拿到一張貼紙！']]);
@@ -479,10 +484,23 @@ function showChart(){pickAll();
   app.innerHTML=`<div class="top"><button class="icon" data-a="home" aria-label="回地圖">${I.home}</button><span class="ttl">注音表</span><span style="width:60px"></span></div>
   <div class="grid">${D.map((d,k)=>`<button data-a="ch" data-k="${k}" aria-label="${d[0]}">${d[0]}</button>`).join('')}</div>`;
 }
+/* 貼紙：家長換過就用家長的圖，沒換用預設 */
+const stk=i=>REC.has('stk'+i)?`<img class="stki" src="${REC.get('stk'+i)}" alt="">`:STK[i];
+let stkMsg=null;
+function showStkEdit(){
+  S=null;const old=app.querySelector('.plist'),sc=old?old.scrollTop:0;
+  app.innerHTML=`<div class="top"><button class="icon" data-a="stkback" aria-label="回爸媽設定">${I.home}</button><span class="ttl">換貼紙</span><span style="width:60px"></span></div>
+  <p class="note">每座小島過關會拿到一張貼紙。可以換成家裡的照片或圖片，換過想改回來按「還原」。圖片只存在這支手機。</p>
+  ${stkMsg?`<p class="msg ${stkMsg[0]}">${stkMsg[1]}</p>`:''}
+  <div class="plist">${STK.map((s,i)=>`<div class="prow krow"><span class="kpv">${stk(i)}</span><b>第 ${i+1} 島（${G[i].map(k=>D[k][0]).join('')}）</b><label class="pb">換<input type="file" accept="image/*" data-stk="${i}" aria-label="選貼紙圖片"></label><button class="pb" data-a="stkdel" data-i="${i}" ${REC.has('stk'+i)?'':'disabled'}>還原</button></div>`).join('')}</div>`;
+  const nl=app.querySelector('.plist');if(nl)nl.scrollTop=sc;
+  app.insertAdjacentHTML('beforeend','<p class="ver">版本 '+VER+'</p>');
+}
+function stkSet(kind,t){stkMsg=[kind,t];if(app.querySelector('.krow'))showStkEdit()}
 function showStickers(){
   S=null;
   app.innerHTML=`<div class="top"><button class="icon" data-a="home" aria-label="回地圖">${I.home}</button><span class="ttl">貼紙本</span><span style="width:60px"></span></div>
-  <div class="grid">${STK.map((s,i)=>`<button class="st ${P.st[i]?'':'no'} ${P.st[i]>=2?'gold':''}" data-a="sk" data-i="${i}" aria-label="第${i+1}島的貼紙">${P.st[i]?s:'❔'}</button>`).join('')}</div>
+  <div class="grid">${STK.map((s,i)=>`<button class="st ${P.st[i]?'':'no'} ${P.st[i]>=2?'gold':''}" data-a="sk" data-i="${i}" aria-label="第${i+1}島的貼紙">${P.st[i]?stk(i):'❔'}</button>`).join('')}</div>
   <p class="tip">每座小島過一次拿貼紙，再過一次（只看符號）貼紙變金框</p>`;
 }
 function popCard(k){
@@ -492,14 +510,14 @@ function popCard(k){
 }
 
 /* ---------- 家長：錄音 ---------- */
-const SLOTS=[['start','開始時','我們一起來玩注音吧！'],['p0','答對 1','好棒！'],['p1','答對 2','答對了！'],['p2','答對 3','你好厲害！'],['p3','答對 4','哇，找到了！'],['p4','答對 5','太棒了！'],['retry','答錯時','再找找看'],['sticker','過關時','好棒！你拿到一張貼紙！'],
+const SLOTS=[['start','開始時','我們一起來玩注音吧！'],['p0','答對 1','好棒！'],['p1','答對 2','答對了！'],['p2','答對 3','你好厲害！'],['p3','答對 4','哇，找到了！'],['p4','答對 5','太棒了！'],['retry','答錯時','再找找看'],['sticker','過關時','好棒！你拿到一張貼紙！'],['stkmine','點貼紙（拿到了）','這是你的貼紙！'],['stkno','點貼紙（還沒拿到）','再去小島玩，就會拿到喔！'],['monq','念念看開始','念念看，發亮的小怪物是誰？'],['again','念念看再聽一次','再聽一次喔'],['mondone','念念看全部完成','好棒！小怪物都回家了！'],
   ...D.flatMap((d,k)=>[['k'+k,d[0]+' 念法',`${d[0]}，${ORIGW[k]}的${d[0]}`],['q'+k,d[0]+' 問題',`${ORIGW[k]}的${d[0]}在哪裡？`]])];
-let ptab=0,micStream=null,recNow=null,pmsg=null;let clrArm=false,clrTm=0;
+const NSLOT=13;let ptab=0,micStream=null,recNow=null,pmsg=null;let clrArm=false,clrTm=0;
 let micBlocked=!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder);
 try{if(document.featurePolicy&&!document.featurePolicy.allowsFeature('microphone'))micBlocked=true}catch(e){}
-function slotsOf(t){return SLOTS.slice(0,8)}
+function slotsOf(t){return SLOTS.slice(0,NSLOT)}
 const varRows=(k,v)=>{const s=sfx(v.id),y=D[k][0];return [['img'+k+s,'圖片','換成家裡的照片'],['k'+k+s,'念法',`${y}，${v.w}的${y}`],['q'+k+s,'問題',`${v.w}的${y}在哪裡？`]]};
-const okKey=key=>{if(SLOTS.slice(0,8).some(z=>z[0]===key))return true;const p=parseKey(key);return !!p&&vlist(p.k).some(v=>v.id===p.id)};
+const okKey=key=>{if(/^stk\d+$/.test(key)&&+key.slice(3)<STK.length)return true;if(SLOTS.slice(0,NSLOT).some(z=>z[0]===key))return true;const p=parseKey(key);return !!p&&vlist(p.k).some(v=>v.id===p.id)};
 function prow([key,lab,txt]){const has=REC.has(key),ing=recNow&&recNow.key===key;if(key.startsWith('img')){const pk=parseKey(key),k=pk.k;return `<div class="prow imgrow ${has?'has':''}"><div class="pl"><b>${lab}</b><span>${txt}</span></div>
   <span class="thumb">${picOf(k,pk.id)}</span><span></span>
   <button class="pb" data-a="pdel" data-k="${key}" ${has?'':'disabled'}>原圖</button>
@@ -522,8 +540,8 @@ function showParent(){
     :'每座島的注音可以換成家裡的照片（按「換圖」）。<br>按「錄」開始說，說完再按一次停（最長 7 秒）。錄好的聲音只存在這支手機，遊戲會先播你的聲音，沒錄的用手機語音。';
   app.innerHTML=`<div class="top"><button class="icon" data-a="home" aria-label="回地圖">${I.home}</button><span class="ttl">爸媽設定</span><span style="width:60px"></span></div>
   <p class="note">${note}${idb?'':'<br>這支手機不能保存錄音，關掉頁面就會消失。'}${ptab===0?'<br>答對時會隨機播一句鼓勵，接著播那個注音的念法。':''}${anyStale()?'<br><b style="color:#e53920">有紅點的分頁裡有要重錄的句子。</b>':''}</p>
-  <div class="tools"><button data-a="exp">匯出全部錄音</button><label>匯入錄音包<input type="file" data-pack="1" aria-label="選錄音包"></label><button data-a="polall">美化已存的</button><button data-a="auto" class="${AUTO?'on':''}">自動美化：${AUTO?'開':'關'}</button><button data-a="std" class="span2">標準念法（${stdCount()}/37）</button><button data-a="clrst" class="span2 ${clrArm?'warn':''}">${clrArm?'再按一次就清除（錄音和照片會留著）':'清除過關紀錄'}</button></div>
-  ${pmsg?`<p class="msg ${pmsg[0]}">${pmsg[1]}</p>`:''}<div class="tabs">${['鼓勵',...G.map(g=>g.map(k=>D[k][0]).join(''))].map((t,i)=>`<button class="${i===ptab?'on':''}" data-a="ptab" data-i="${i}">${t}${i>0&&G[i-1].some(kStale)?'<span class="dot"></span>':''}</button>`).join('')}</div>
+  <div class="tools"><button data-a="exp">匯出全部錄音</button><label>匯入錄音包<input type="file" data-pack="1" aria-label="選錄音包"></label><button data-a="polall">美化已存的</button><button data-a="auto" class="${AUTO?'on':''}">自動美化：${AUTO?'開':'關'}</button><button data-a="stke" class="span2">換貼紙</button><button data-a="std" class="span2">標準念法（${stdCount()}/37）</button><button data-a="clrst" class="span2 ${clrArm?'warn':''}">${clrArm?'再按一次就清除（錄音和照片會留著）':'清除過關紀錄'}</button></div>
+  ${pmsg?`<p class="msg ${pmsg[0]}">${pmsg[1]}</p>`:''}<div class="tabs">${['鼓勵和提示',...G.map(g=>g.map(k=>D[k][0]).join(''))].map((t,i)=>`<button class="${i===ptab?'on':''}" data-a="ptab" data-i="${i}">${t}${i>0&&G[i-1].some(kStale)?'<span class="dot"></span>':''}</button>`).join('')}</div>
   <div class="plist">${ptab===0?slotsOf(0).map(prow).join(''):G[ptab-1].map(grpHtml).join('')}</div>`;
   const nl=app.querySelector('.plist');if(nl)nl.scrollTop=sc;
   app.insertAdjacentHTML('beforeend','<p class="ver">版本 '+VER+'</p>');
@@ -541,7 +559,7 @@ async function recToggle(key){
 }
 function stopRec(){if(!recNow)return;clearTimeout(recNow.tm);try{if(recNow.mr.state!=='inactive')recNow.mr.stop();else recNow=null}catch(e){recNow=null}}
 function closeMic(){stopRec();if(micStream){try{micStream.getTracks().forEach(t=>t.stop())}catch(e){}micStream=null}}
-const labOf=k=>{const x=SLOTS.slice(0,8).find(z=>z[0]===k);if(x)return x[1];const p=parseKey(k);return p?D[p.k][0]+' '+({img:'圖片',k:'念法',q:'問題'})[p.t]+(p.id!=='0'?'（'+vget(p.k,p.id).w+'）':''):k};
+const labOf=k=>{const x=SLOTS.slice(0,NSLOT).find(z=>z[0]===k);if(x)return x[1];const p=parseKey(k);return p?D[p.k][0]+' '+({img:'圖片',k:'念法',q:'問題'})[p.t]+(p.id!=='0'?'（'+vget(p.k,p.id).w+'）':''):k};
 function setMsg(kind,t){pmsg=[kind,t];if(app.querySelector('.plist'))showParent()}
 let DL=null;try{if(window.claude&&window.claude.use)window.claude.use('downloads').then(x=>{DL=x}).catch(()=>{})}catch(e){}
 const b64=bl=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]||'');r.onerror=rej;r.readAsDataURL(bl)});
@@ -608,7 +626,7 @@ async function importPack(f){
   saveVars();
   for(const [k,v] of Object.entries(j.items)){
     if(!okKey(k)||!v||typeof v.data!=='string')continue;
-    try{const bin=atob(v.data),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);const t=k.startsWith('img')?'image/jpeg':(/^audio\/[\w.+-]+$/.test(v.type)?v.type:'audio/wav');putRec(k,new Blob([u],{type:t}));setWord(k,j.words&&typeof j.words[k]==='string'?j.words[k]:null);c++}catch(e){}
+    try{const bin=atob(v.data),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);const t=k.startsWith('img')||k.startsWith('stk')?'image/jpeg':(/^audio\/[\w.+-]+$/.test(v.type)?v.type:'audio/wav');putRec(k,new Blob([u],{type:t}));setWord(k,j.words&&typeof j.words[k]==='string'?j.words[k]:null);c++}catch(e){}
   }
   setMsg(c?'ok':'bad',c?'已匯入 '+c+' 個錄音、照片和例詞。':'錄音包裡沒有能用的錄音。');
   setMsg(c?'ok':'bad',c?'已匯入 '+c+' 個錄音、照片和例詞。':'錄音包裡沒有能用的錄音。');
@@ -679,6 +697,8 @@ async function polishAll(){
 }
 document.addEventListener('change',async e=>{
   const inp=e.target;if(!inp||inp.type!=='file')return;
+  if(inp.dataset.stk!==undefined){const i=+inp.dataset.stk,f=inp.files&&inp.files[0];inp.value='';if(!f||!(i>=0&&i<STK.length))return;
+    try{const bl=await cropImg(f);if(!bl){stkSet('ok','沒有換貼紙。');return}putRec('stk'+i,bl);stkSet('ok','第 '+(i+1)+' 島的貼紙換好了。')}catch(err){stkSet('bad','這張圖讀不了，換一張試試。')}return}
   if(inp.dataset.pack){importPack(inp.files&&inp.files[0]);inp.value='';return}
   if(inp.dataset.img!==undefined){const ik=inp.dataset.img,pk=parseKey(ik),k=pk?pk.k:0,f=inp.files&&inp.files[0];if(!pk)return;inp.value='';if(!f)return;setMsg('ok','處理照片中…');
     try{const bl=await cropImg(f);if(!bl){setMsg('ok','沒有換照片。');return}putRec(ik,bl);setMsg('ok','「'+D[k][0]+'」換成你的照片了。不喜歡按「原圖」換回來。')}catch(err){setMsg('bad','這張照片讀不了，換一張試試。')}return}
@@ -785,7 +805,7 @@ function monRound(){
   if(!M)return;const n=M.round<2||M.pool.length<3?2:3;const pick=shuf(M.pool).slice(0,n);
   M.mons=pick;M.lit=rnd(pick);M.busy=false;
   showMonsters(M.why||'正在聽…念念看！');
-  talk([[null,'念念看，發亮的小怪物是誰？']]);
+  talk([['monq','念念看，發亮的小怪物是誰？']]);
 }
 function monYes(){
   if(!M||M.busy)return;M.busy=true;const el=app.querySelector(`.mon[data-k="${M.lit}"]`);
@@ -796,13 +816,13 @@ function monYes(){
 function monNo(){
   if(!M||M.busy)return;M.busy=true;const el=app.querySelector(`.mon[data-k="${M.lit}"]`);
   if(el)el.classList.add('huh');boop();
-  talk([[null,'再聽一次喔'],kp(M.lit)],()=>{if(!M)return;if(el)el.classList.remove('huh');M.busy=false});
+  talk([['again','再聽一次喔'],kp(M.lit)],()=>{if(!M)return;if(el)el.classList.remove('huh');M.busy=false});
 }
 function monFinish(){
   stopListen();M=null;
   app.innerHTML=`<div class="reward"><div class="prize">👾</div><div class="stars">⭐⭐⭐⭐⭐</div>
   <div class="row"><button class="next again" data-a="mons" aria-label="再玩一次">${I.again}</button><button class="next" data-a="home" aria-label="回地圖">${I.play}</button></div></div>`;
-  fanfare();burst(app.querySelector('.prize'),30);talk([['sticker','好棒！小怪物都回家了！']]);
+  fanfare();burst(app.querySelector('.prize'),30);talk([['mondone','好棒！小怪物都回家了！']]);
 }
 
 /* ---------- 點擊 ---------- */
@@ -843,6 +863,9 @@ document.addEventListener('click',e=>{
   else if(a==='stddel'){if(confirm('刪掉全部標準念法？')){D.forEach((_,k)=>{delRec('std'+k);TPL.delete(k)});stdSet('ok','已刪掉。')}}
   else if(a==='clrst'){clearTimeout(clrTm);if(!clrArm){clrArm=true;clrTm=setTimeout(()=>{clrArm=false;if(app.querySelector('.plist'))showParent()},5000);showParent();return}
     clrArm=false;P.st=G.map(()=>0);save();setMsg('ok','過關紀錄清好了，每座島的星星都歸零。錄音、照片和例詞都還在。')}
+  else if(a==='stke'){if(!recNow){stkMsg=null;showStkEdit()}}
+  else if(a==='stkback'){showParent()}
+  else if(a==='stkdel'){const i=+b.dataset.i;delRec('stk'+i);stkSet('ok','第 '+(i+1)+' 島的貼紙還原了。')}
   else if(a==='exp'){if(!recNow)exportAll()}
   else if(a==='polall'){if(!recNow)polishAll()}
   else if(a==='auto'){AUTO=!AUTO;try{localStorage.setItem('zhuyin-polish',AUTO?'on':'off')}catch(e){}showParent()}
@@ -853,7 +876,7 @@ document.addEventListener('click',e=>{
   else if(a==='chart'){click();showChart()}
   else if(a==='stk'){click();showStickers()}
   else if(a==='ch'){click();burst(b,8);popCard(+b.dataset.k)}
-  else if(a==='sk'){const i=+b.dataset.i;if(P.st[i]){burst(b,12);say('這是你的貼紙！')}else say('再去小島玩，就會拿到喔！')}
+  else if(a==='sk'){const i=+b.dataset.i;if(P.st[i]){burst(b,12);talk([['stkmine','這是你的貼紙！']])}else talk([['stkno','再去小島玩，就會拿到喔！']])}
 });
 loadRecs().then(migRecs).then(migO);
 showStart();
