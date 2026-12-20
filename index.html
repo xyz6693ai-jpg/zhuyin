@@ -42,7 +42,8 @@ h1{font-size:40px;line-height:1.05;margin:6px 0 2px;text-align:center;letter-spa
 .isle.art>*:not(.isvg){position:relative;z-index:1}
 .isle.art .deco{position:absolute}
 .isle.art b{font-size:32px;margin-top:2px}.isle.a1 b{margin-top:6px}.isle.a2 b{background:#fff;border-radius:12px;padding:0 8px;box-shadow:0 3px 0 #c99b5a}
-.isle.art .stars{margin-top:auto}
+.isle.art .stars{margin-top:auto;background:rgba(255,255,255,.9);border-radius:10px;padding:0 6px;line-height:1.3}
+.map .isle.a1:nth-child(even) .deco{left:10px;right:auto}
 .isle .wave{animation:wv 2.4s ease-in-out infinite}@keyframes wv{50%{transform:translateX(4px)}}
 .isle.th{background:radial-gradient(130% 34% at 50% 108%,#f6dc9a 0 62%,transparent 63%),var(--c)}
 .stars{font-size:20px;letter-spacing:2px;min-height:26px}
@@ -266,7 +267,7 @@ function islSvg(c,i){if(ISL===1)return `<svg class="isvg" viewBox="0 0 200 184" 
 let THEME=false;try{THEME=localStorage.getItem('zhuyin-theme')==='on'}catch(e){}
 const COL=['#ffd36b','#a8e6a1','#ffb3c1','#b9d7ff','#ffc58a','#d7c2ff','#9fe3df','#ffe08a','#c8ef9b','#ffb8a8'];
 const PRAISE=['好棒！','答對了！','你好厲害！','哇，找到了！','太棒了！'];
-const KEY='zhuyin-kid-v1',VER='12/20 11:25';
+const KEY='zhuyin-kid-v1',VER='12/20 11:30';
 let P={st:Array(G.length).fill(0)};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.st))P.st=G.map((_,i)=>s.st[i]|0)}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}};
