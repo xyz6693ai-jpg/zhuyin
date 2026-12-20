@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>貼紙風格挑選</title>
+<style>
+body{margin:0;font-family:-apple-system,"PingFang TC","Noto Sans TC",sans-serif;background:linear-gradient(#bfe3ff,#e8f6ff);color:#2b3a4a;padding:16px 12px 40px}
+h1{font-size:24px;text-align:center;margin:4px 0 4px}
+p.sub{text-align:center;margin:0 0 16px;color:#5b6b7b;font-size:15px}
+.sec{background:#fff;border-radius:22px;padding:14px 12px 16px;margin:0 auto 16px;max-width:520px;box-shadow:0 5px 0 #c9dcec}
+.sec h2{font-size:20px;margin:0 0 2px}.sec .d{font-size:14px;color:#5b6b7b;margin:0 0 12px}
+.row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;justify-items:center}
+.s{width:72px;height:72px;display:grid;place-items:center;font-size:44px;position:relative}
+.lock{opacity:.3;filter:grayscale(1)}
+/* A 白邊貼紙 */
+.A .s{filter:drop-shadow(0 0 0 #fff) drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff) drop-shadow(0 4px 4px rgba(0,0,0,.25));font-size:52px}
+.A .s:nth-child(odd){transform:rotate(-8deg)}.A .s:nth-child(even){transform:rotate(7deg)}
+/* B 閃亮徽章 */
+.B .s{border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff7c2,#ffd36b 45%,#f0a500);box-shadow:inset 0 -4px 0 rgba(0,0,0,.15),0 0 0 4px #fff,0 0 0 7px #f0a500,0 5px 8px rgba(0,0,0,.25);overflow:hidden;font-size:40px}
+.B .s:nth-child(2){background:radial-gradient(circle at 35% 30%,#e3fbff,#8fd8ff 45%,#3a9be0);box-shadow:inset 0 -4px 0 rgba(0,0,0,.15),0 0 0 4px #fff,0 0 0 7px #3a9be0,0 5px 8px rgba(0,0,0,.25)}
+.B .s:nth-child(3){background:radial-gradient(circle at 35% 30%,#ffe8f3,#ffa8cf 45%,#e0569a);box-shadow:inset 0 -4px 0 rgba(0,0,0,.15),0 0 0 4px #fff,0 0 0 7px #e0569a,0 5px 8px rgba(0,0,0,.25)}
+.B .s::after{content:"";position:absolute;inset:-20%;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.85) 50%,transparent 60%);transform:translateX(-120%);animation:shine 2.6s ease-in-out infinite}
+.B .s:nth-child(2)::after{animation-delay:.6s}.B .s:nth-child(3)::after{animation-delay:1.2s}
+@keyframes shine{60%,100%{transform:translateX(120%)}}
+/* C 獎牌 */
+.C .s{isolation:isolate;width:66px;height:66px;margin-top:22px;border-radius:50%;background:conic-gradient(from 0deg,#ffe58a,#f5b700,#ffe58a,#f5b700,#ffe58a);box-shadow:inset 0 0 0 6px #fff3c4,0 4px 0 #c98f00;font-size:36px}
+.C .s::before{content:"";position:absolute;top:-26px;left:50%;width:34px;height:30px;transform:translateX(-50%);background:linear-gradient(90deg,#e8483b 0 33%,#fff 33% 66%,#3b7be8 66%);clip-path:polygon(0 0,100% 0,80% 100%,20% 100%);z-index:-1}
+.C .s::after{content:"★";position:absolute;right:-4px;bottom:-4px;font-size:18px;color:#fff;background:#f5b700;border-radius:50%;width:24px;height:24px;display:grid;place-items:center;box-shadow:0 2px 0 #c98f00}
+/* D 果凍泡泡 */
+.D .s{border-radius:50%;background:radial-gradient(circle at 50% 60%,rgba(255,255,255,.2),rgba(150,210,255,.55));box-shadow:inset -6px -8px 14px rgba(70,140,220,.35),inset 6px 6px 10px rgba(255,255,255,.9),0 6px 10px rgba(70,140,220,.3);animation:jelly 2.2s ease-in-out infinite;font-size:42px}
+.D .s::before{content:"";position:absolute;left:16%;top:12%;width:30%;height:20%;border-radius:50%;background:rgba(255,255,255,.9);transform:rotate(-30deg)}
+.D .s:nth-child(2){animation-delay:.3s}.D .s:nth-child(3){animation-delay:.6s}
+@keyframes jelly{0%,100%{transform:scale(1,1)}30%{transform:scale(1.08,.92)}50%{transform:scale(.95,1.05)}70%{transform:scale(1.02,.98)}}
+.note{max-width:520px;margin:0 auto;font-size:14px;color:#5b6b7b;text-align:center}
+</style></head><body>
+<h1>貼紙要哪一種？</h1>
+<p class="sub">每種示範 3 張拿到的，最後一張是還沒拿到的樣子</p>
+<div class="sec A"><h2>1. 白邊貼紙</h2><p class="d">像真的貼紙一樣有白邊、歪歪貼著</p><div class="row"><div class="s">🦄</div><div class="s">🐬</div><div class="s">🦋</div><div class="s lock">🐧</div></div></div>
+<div class="sec B"><h2>2. 閃亮徽章</h2><p class="d">彩色圓徽章，會一閃一閃發光</p><div class="row"><div class="s">🦄</div><div class="s">🐬</div><div class="s">🦋</div><div class="s lock">🐧</div></div></div>
+<div class="sec C"><h2>3. 金色獎牌</h2><p class="d">掛彩帶的金牌，右下角一顆星</p><div class="row"><div class="s">🦄</div><div class="s">🐬</div><div class="s">🦋</div><div class="s lock">🐧</div></div></div>
+<div class="sec D"><h2>4. 果凍泡泡</h2><p class="d">透明泡泡包著，會軟軟地彈</p><div class="row"><div class="s">🦄</div><div class="s">🐬</div><div class="s">🦋</div><div class="s lock">🐧</div></div></div>
+<p class="note">家長換成自己的照片時，照片也會套用挑的那一種外框。</p>
+</body></html>

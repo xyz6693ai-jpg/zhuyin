@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>小島畫法挑選</title>
+<style>
+body{margin:0;font-family:-apple-system,"PingFang TC","Noto Sans TC",sans-serif;background:#eaf6ff;color:#2b3a4a;padding:14px 10px 40px}
+h1{font-size:24px;text-align:center;margin:4px 0}
+p.sub{text-align:center;margin:0 0 14px;color:#5b6b7b;font-size:15px}
+.sec{border-radius:22px;padding:12px 10px 14px;margin:0 auto 18px;max-width:520px;background:linear-gradient(#bfe6ff,#8fd3f5);box-shadow:0 5px 0 #7bb8d8}
+.sec.s3{background:linear-gradient(#cfe9ff,#fbe9ff)}
+.sec h2{font-size:20px;margin:0 0 2px;color:#1d3a55}.sec .d{font-size:14px;color:#2f5470;margin:0 0 10px}
+.map{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.isle{position:relative;aspect-ratio:1/0.92;border:0;background:none;padding:0;font:inherit;cursor:pointer}
+.isle svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.isle .em{position:absolute;left:50%;top:16%;transform:translateX(-50%);font-size:34px}
+.isle .sym{position:absolute;left:50%;top:47%;transform:translateX(-50%);font-size:26px;font-weight:900;color:#243444;white-space:nowrap;letter-spacing:1px}
+.isle .stars{position:absolute;left:50%;bottom:4%;transform:translateX(-50%);font-size:14px;white-space:nowrap}
+.s2 .sym{background:#fff;border-radius:12px;padding:0 8px;box-shadow:0 3px 0 #c99b5a;top:50%}
+.s3 .isle{animation:bob 3s ease-in-out infinite}.s3 .isle:nth-child(2){animation-delay:.7s}.s3 .isle:nth-child(3){animation-delay:1.4s}.s3 .isle:nth-child(4){animation-delay:2.1s}
+@keyframes bob{50%{transform:translateY(-6px)}}
+.s4 .sym{top:52%}
+.wave{animation:wv 2.4s ease-in-out infinite}@keyframes wv{50%{transform:translateX(4px)}}
+.note{max-width:520px;margin:0 auto;font-size:14px;color:#5b6b7b;text-align:center}
+</style></head><body>
+<h1>小島要畫成哪一種？</h1>
+<p class="sub">每種都畫了前 4 座島，手機直的看</p>
+<div id="out"></div>
+<p class="note">挑好後 10 座島都會換成那一種，點島玩的方式不變。</p>
+<script>
+const I=[['👨','ㄅㄆㄇㄈ',2],['🐘','ㄉㄊㄋㄌ',1],['🐶','ㄍㄎㄏ',0],['🐔','ㄐㄑㄒ',0]];
+const COL=['#ffd36b','#a8e6a1','#ffb3c1','#b9d7ff'];
+const st=n=>'⭐'.repeat(n)+'<span style="opacity:.3">'+'⭐'.repeat(2-n)+'</span>';
+/* 1 沙灘椰子樹 */
+const s1=(c,i)=>`<svg viewBox="0 0 200 184"><ellipse cx="100" cy="150" rx="96" ry="26" fill="#5fc3ee"/>
+<path class="wave" d="M14 152q12-8 24 0t24 0 24 0 24 0 24 0 24 0 24 0" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".8"/>
+<ellipse cx="100" cy="128" rx="84" ry="34" fill="#f6dc9a"/><ellipse cx="100" cy="116" rx="70" ry="28" fill="#7ccf6a"/>
+<path d="M${i%2?150:46} 120q-4-40 6-62" stroke="#a0662f" stroke-width="7" fill="none" stroke-linecap="round"/>
+<g transform="translate(${i%2?156:52} 58)" fill="#3fae4e"><path d="M0 0q-26-10-38 6q20-4 38-6z"/><path d="M0 0q26-10 38 6q-20-4-38-6z"/><path d="M0 0q-14-22-34-20q18 6 34 20z"/><path d="M0 0q14-22 34-20q-18 6-34 20z"/></g>
+<circle cx="${i%2?60:140}" cy="104" r="7" fill="${c}"/><circle cx="${i%2?72:128}" cy="110" r="5" fill="#fff"/></svg>`;
+/* 2 圓胖卡通島（土色崖邊） */
+const s2=(c,i)=>`<svg viewBox="0 0 200 184"><ellipse cx="100" cy="160" rx="92" ry="18" fill="#6bc6ec"/>
+<path d="M18 104q0 50 82 56q82-6 82-56z" fill="#c98b4a"/><path d="M30 112q10 30 70 36q60-6 70-36" fill="none" stroke="#a96d33" stroke-width="5" stroke-linecap="round"/>
+<ellipse cx="100" cy="100" rx="84" ry="46" fill="${c}"/><ellipse cx="100" cy="96" rx="84" ry="44" fill="#86d36e"/>
+<ellipse cx="70" cy="80" rx="26" ry="10" fill="#a4e38c"/>
+<g fill="#fff"><circle cx="38" cy="104" r="5"/><circle cx="162" cy="100" r="5"/></g><g fill="${c}"><circle cx="38" cy="104" r="2.5"/><circle cx="162" cy="100" r="2.5"/></g></svg>`;
+/* 3 浮空小島 */
+const s3=(c,i)=>`<svg viewBox="0 0 200 184"><g fill="#fff" opacity=".9"><ellipse cx="${i%2?30:170}" cy="30" rx="22" ry="9"/><ellipse cx="${i%2?44:156}" cy="24" rx="14" ry="9"/></g>
+<path d="M24 100l38 50 22 24 16-14 18 18 20-30 38-48z" fill="#9a7b62"/><path d="M40 108l30 36 24 10 22-6 22-26 22-14z" fill="#7d6250"/>
+<ellipse cx="100" cy="98" rx="80" ry="24" fill="#6fcf62"/><ellipse cx="100" cy="94" rx="80" ry="22" fill="#8fe07a"/>
+<circle cx="150" cy="80" r="8" fill="${c}"/><circle cx="50" cy="84" r="6" fill="${c}"/></svg>`;
+/* 4 海上小島＋燈塔小旗 */
+const s4=(c,i)=>`<svg viewBox="0 0 200 184"><rect x="0" y="120" width="200" height="64" rx="18" fill="#4fb8e6"/>
+<path class="wave" d="M6 140q10-7 20 0t20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" opacity=".7"/>
+<path class="wave" d="M16 166q10-7 20 0t20 0 20 0 20 0 20 0 20 0 20 0 20 0" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" opacity=".5"/>
+<path d="M22 132q14-70 78-72q64 2 78 72z" fill="#7ccf6a"/><path d="M22 132q78 18 156 0" fill="#f6dc9a"/>
+<line x1="${i%2?156:44}" y1="70" x2="${i%2?156:44}" y2="118" stroke="#8a5a2b" stroke-width="4"/><path d="M${i%2?156:44} 70l${i%2?-22:22} 8l${i%2?22:-22} 8z" fill="${c}"/></svg>`;
+const S=[['1. 沙灘椰子樹','藍藍的海、沙灘和一棵椰子樹，海浪會動',s1],['2. 圓胖卡通島','胖胖圓圓的草地，下面是土色小崖，名字放在白色牌子上',s2],['3. 浮在天上的島','島飄在雲旁邊，下面是石頭，會慢慢上下飄',s3],['4. 海上小山島','小山丘在海中間，插一面彩色小旗，海浪會動',s4]];
+document.getElementById('out').innerHTML=S.map((x,si)=>`<div class="sec s${si+1}"><h2>${x[0]}</h2><p class="d">${x[1]}</p><div class="map">${I.map((d,i)=>`<div class="isle">${x[2](COL[i],i)}<span class="em">${d[0]}</span><span class="sym">${d[1]}</span><span class="stars">${st(d[2])}</span></div>`).join('')}</div></div>`).join('');
+</script>
+</body></html>
