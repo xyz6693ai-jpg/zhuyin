@@ -36,15 +36,16 @@ h1{font-size:40px;line-height:1.05;margin:6px 0 2px;text-align:center;letter-spa
 .isle b{font-size:40px;line-height:1.1;letter-spacing:2px;font-weight:800}
 .isle .em{font-size:30px}
 .isle{position:relative}.isle .deco{position:absolute;right:10px;top:8px;font-size:24px}.isle .tn{font-size:13px;font-weight:800;color:#3b4a5a;margin-bottom:-4px}
-.isle.art,.isle.art.th{background:none;box-shadow:none;padding:8px 4px 6px;justify-content:flex-start}
-.isle.art:active{box-shadow:none}
-.isle .isvg{position:absolute;inset:0;width:100%;height:100%;z-index:0}
-.isle.art>*:not(.isvg){position:relative;z-index:1}
-.isle.art .deco{position:absolute}
-.isle.art b{font-size:32px;margin-top:2px}.isle.a1 b{margin-top:6px}.isle.a2 b{background:#fff;border-radius:12px;padding:0 8px;box-shadow:0 3px 0 #c99b5a}
-.isle.art .stars{margin-top:auto;background:rgba(255,255,255,.9);border-radius:10px;padding:0 6px;line-height:1.3}
-.map .isle.a1:nth-child(even) .deco{left:10px;right:auto}
-.isle .wave{animation:wv 2.4s ease-in-out infinite}@keyframes wv{50%{transform:translateX(4px)}}
+.map.sea{background:radial-gradient(circle at 20% 30%,rgba(255,255,255,.2) 0 3px,transparent 4px) 0 0/46px 40px,radial-gradient(circle at 70% 70%,rgba(255,255,255,.15) 0 2px,transparent 3px) 0 0/38px 34px,linear-gradient(#59c3ef,#2f9fd8);border-radius:24px;padding:10px 8px 14px;gap:6px 10px}
+.isle.art,.isle.art.th{background:none;box-shadow:none;padding:0;aspect-ratio:1/0.9;display:block}
+.isle.art:active{box-shadow:none;transform:scale(.96)}
+.isle .isvg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.isle.art .em,.isle.art .deco{display:none}
+.isle.art .an{position:absolute;font-size:22px;line-height:1}
+.isle.art b{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);font-size:26px;white-space:nowrap;background:rgba(255,255,255,.92);border-radius:12px;padding:0 8px;letter-spacing:1px}
+.isle.art .stars{position:absolute;left:50%;bottom:3%;transform:translateX(-50%);background:rgba(255,255,255,.92);border-radius:10px;padding:0 6px;line-height:1.3;white-space:nowrap}
+.isle.art .tn{position:absolute;left:50%;top:-2%;transform:translateX(-50%);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.45);white-space:nowrap}
+.map.sea .isle:nth-child(odd){margin-top:-2px}.map.sea .isle:nth-child(even){margin-top:10px}
 .isle.th{background:radial-gradient(130% 34% at 50% 108%,#f6dc9a 0 62%,transparent 63%),var(--c)}
 .stars{font-size:20px;letter-spacing:2px;min-height:26px}
 .stars .off{opacity:.25}
@@ -259,15 +260,22 @@ const G=[[0,1,2,3],[4,5,6,7],[8,9,10],[11,12,13],[14,15,16,17],[18,19,20],[21,22
 const STK=['🦄','🐬','🦋','🐧','🦒','🐼','🐙','🦖','🐳','🦊'];
 /* 主題島：[名字, 底色, 小裝飾, 搭配的貼紙]；家長頁可切換，預設簡單版 */
 const THM=[['森林島','#bfe8a8','🌳','🦊'],['海洋島','#a9dcf5','🐚','🐬'],['花園島','#ffc2da','🌷','🦋'],['農場島','#f6dc9a','🌾','🐮'],['冰雪島','#d9ecff','❄️','🐧'],['草原島','#e4f1a0','🌻','🦒'],['竹林島','#b9e6c4','🎋','🐼'],['海底島','#9fd6e8','🫧','🐙'],['恐龍島','#f3c49c','🌋','🦖'],['彩虹島','#e2d1ff','🌈','🦄']];
-/* 小島畫風：0 原本卡片、1 沙灘椰子樹、2 圓胖卡通島（家長頁切換） */
-let ISL=0;try{ISL=+localStorage.getItem('zhuyin-isl')||0;if(!(ISL>=0&&ISL<=2))ISL=0}catch(e){}
-const ISLN=['原本卡片','沙灘椰子樹','圓胖卡通島'];
-function islSvg(c,i){if(ISL===1)return `<svg class="isvg" viewBox="0 0 200 184" aria-hidden="true"><ellipse cx="100" cy="150" rx="96" ry="26" fill="#5fc3ee"/><path class="wave" d="M14 152q12-8 24 0t24 0 24 0 24 0 24 0 24 0 24 0" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".8"/><ellipse cx="100" cy="128" rx="84" ry="34" fill="#f6dc9a"/><ellipse cx="100" cy="116" rx="70" ry="28" fill="${THEME?c:'#7ccf6a'}"/><path d="M${i%2?168:32} 124q-4-40 6-62" stroke="#a0662f" stroke-width="7" fill="none" stroke-linecap="round"/><g transform="translate(${i%2?174:38} 62)" fill="#3fae4e"><path d="M0 0q-26-10-38 6q20-4 38-6z"/><path d="M0 0q26-10 38 6q-20-4-38-6z"/><path d="M0 0q-14-22-34-20q18 6 34 20z"/><path d="M0 0q14-22 34-20q-18 6-34 20z"/></g><circle cx="${i%2?42:158}" cy="128" r="7" fill="${c}"/></svg>`;
-  if(ISL===2)return `<svg class="isvg" viewBox="0 0 200 184" aria-hidden="true"><ellipse cx="100" cy="164" rx="92" ry="16" fill="#6bc6ec"/><path d="M18 104q0 50 82 56q82-6 82-56z" fill="#c98b4a"/><ellipse cx="100" cy="100" rx="84" ry="46" fill="${c}"/><ellipse cx="100" cy="96" rx="84" ry="44" fill="#86d36e"/><ellipse cx="70" cy="80" rx="26" ry="10" fill="#a4e38c"/></svg>`;return ''}
+/* 小島畫風：0 原本卡片（不動）、1 圓沙灘島、2 卡通厚土島、3 形狀不一樣的島；都浮在海上，島上放名字注音裡有這座島符號的動物 */
+let ISL=0;try{ISL=+localStorage.getItem('zhuyin-isl')||0;if(!(ISL>=0&&ISL<=3))ISL=0}catch(e){}
+const ISLN=['原本卡片','圓沙灘島','卡通厚土島','形狀不一樣的島'];
+const ANI=[[['🐆','豹'],['🦀','螃蟹'],['🐱','貓'],['🐝','蜜蜂']],[['🐘','大象'],['🐰','兔子'],['🐮','牛'],['🐯','老虎']],[['🐶','狗'],['🦚','孔雀'],['🐒','猴子']],[['🐔','雞'],['🐸','青蛙'],['🐻','熊']],[['🐷','豬'],['🦒','長頸鹿'],['🦁','獅子'],['🐄','乳牛']],[['🐻','棕熊'],['🦔','刺蝟'],['🐿️','松鼠']],[['🦆','鴨子'],['🐢','烏龜'],['🐟','魚']],[['🐴','馬'],['🐫','駱駝'],['🦢','鵝'],['🦋','蝴蝶']],[['🦭','海豹'],['🐻‍❄️','北極熊'],['🦉','貓頭鷹'],['🐶','狗']],[['🦢','天鵝'],['🦟','蚊子'],['🐑','羊'],['🐳','鯨魚']]];
+const APOS=[[14,18],[72,16],[72,60],[12,60]];
+const ISH=['M30 90q-10-40 40-56q40-14 80 4q40 20 24 62q-14 40-70 40q-64 0-74-50z','M24 96q0-50 56-58q30-26 70 0q34 18 26 56q-6 48-76 46q-70-2-76-44z','M36 80q10-46 70-46q64 4 66 54q2 48-70 52q-74 4-66-60z','M20 92q6-44 54-50q20-20 52-8q50 14 50 58q0 46-80 44q-80-2-76-44z','M32 98q-8-50 50-60q60-10 84 26q22 40-20 62q-40 20-82 6q-26-10-32-34z','M28 86q4-48 64-52q70-2 80 46q8 50-74 56q-74 4-70-50z'];
+function islSvg(c,i){const g=THEME?c:'#7ccf6a';let b='';
+  if(ISL===1)b=`<ellipse cx="100" cy="98" rx="94" ry="66" fill="#fff" opacity=".35"/><ellipse cx="100" cy="96" rx="86" ry="60" fill="#f6dc9a"/><ellipse cx="100" cy="88" rx="72" ry="48" fill="${g}"/>`;
+  else if(ISL===2)b=`<ellipse cx="100" cy="142" rx="90" ry="20" fill="#1f86bd" opacity=".45"/><path d="M14 92q0 56 86 62q86-6 86-62z" fill="#c98b4a"/><path d="M26 104q12 34 74 40q62-6 74-40" fill="none" stroke="#a96d33" stroke-width="5" stroke-linecap="round"/><ellipse cx="100" cy="90" rx="86" ry="52" fill="${g}"/><ellipse cx="70" cy="70" rx="26" ry="10" fill="#fff" opacity=".25"/>`;
+  else if(ISL===3){const d=ISH[i%6],m=i>=6?' transform="translate(200 0) scale(-1 1)"':'';b=`<g${m}><path d="${d}" fill="#fff" opacity=".35" transform="translate(-6 -4) scale(1.06)"/><path d="${d}" fill="#f6dc9a"/><path d="${d}" fill="${g}" transform="translate(14 10) scale(.86)"/></g>`}
+  else return '';
+  return `<svg class="isvg" viewBox="0 0 200 180" aria-hidden="true">${b}</svg>`+ANI[i].map((a,j)=>`<span class="an" style="left:${APOS[j][0]}%;top:${APOS[j][1]}%" title="${a[1]}">${a[0]}</span>`).join('')}
 let THEME=false;try{THEME=localStorage.getItem('zhuyin-theme')==='on'}catch(e){}
 const COL=['#ffd36b','#a8e6a1','#ffb3c1','#b9d7ff','#ffc58a','#d7c2ff','#9fe3df','#ffe08a','#c8ef9b','#ffb8a8'];
 const PRAISE=['好棒！','答對了！','你好厲害！','哇，找到了！','太棒了！'];
-const KEY='zhuyin-kid-v1',VER='12/20 11:30';
+const KEY='zhuyin-kid-v1',VER='12/20 11:40';
 let P={st:Array(G.length).fill(0)};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.st))P.st=G.map((_,i)=>s.st[i]|0)}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}};
@@ -456,7 +464,7 @@ function showStart(){
 function showMap(){
   S=null;
   app.innerHTML=`<h1>注音小探險</h1><p class="sub">選一座小島</p>
-  <div class="map">${G.map((g,i)=>`<button class="isle ${THEME?'th':''} ${ISL?'art a'+ISL:''}" style="--c:${THEME?THM[i][1]:COL[i]}" data-a="lv" data-i="${i}" aria-label="${THEME?THM[i][0]:'第'+(i+1)+'島'} ${g.map(k=>D[k][0]).join('')}">${islSvg(THEME?THM[i][1]:COL[i],i)}${THEME?`<span class="deco">${THM[i][2]}</span><span class="tn">${THM[i][0]}</span>`:''}<span class="em">${pic(g[0])}</span><b>${g.map(k=>D[k][0]).join('')}</b><span class="stars">${stars(P.st[i])}</span></button>`).join('')}</div>
+  <div class="map ${ISL?'sea':''}">${G.map((g,i)=>`<button class="isle ${THEME?'th':''} ${ISL?'art a'+ISL:''}" style="--c:${THEME?THM[i][1]:COL[i]}" data-a="lv" data-i="${i}" aria-label="${THEME?THM[i][0]:'第'+(i+1)+'島'} ${g.map(k=>D[k][0]).join('')}">${islSvg(THEME?THM[i][1]:COL[i],i)}${THEME?`<span class="deco">${THM[i][2]}</span><span class="tn">${THM[i][0]}</span>`:''}<span class="em">${pic(g[0])}</span><b>${g.map(k=>D[k][0]).join('')}</b><span class="stars">${stars(P.st[i])}</span></button>`).join('')}</div>
   <button class="monbtn" data-a="mons"><span class="em">👾</span>念念看：跟注音小怪物說話</button>
   <div class="nav"><button data-a="stk"><span class="em">🦄</span>貼紙本</button><button data-a="chart"><span class="em">🔤</span>注音表</button><button class="par" data-a="par" aria-label="家長，按住兩秒">家長<br>按住${anyStale()?'<span class="dot"></span>':''}</button></div>
   <p class="tip">聲音用手機內建語音念；沒聲音請檢查靜音鍵和音量</p>`;
@@ -920,7 +928,7 @@ document.addEventListener('click',e=>{
   else if(a==='stkdel'){const i=+b.dataset.i;delRec('stk'+i);stkSet('ok','第 '+(i+1)+' 島的貼紙還原了。')}
   else if(a==='theme'){THEME=!THEME;try{localStorage.setItem('zhuyin-theme',THEME?'on':'off')}catch(e){}setMsg('ok',THEME?'主題島開了：每座島有自己的主題，貼紙也跟著主題換。':'回到簡單版：島和貼紙都是原本的樣子。')}
   else if(a==='prog'){if(!recNow)showProg()}
-  else if(a==='isl'){ISL=(ISL+1)%3;try{localStorage.setItem('zhuyin-isl',String(ISL))}catch(e){}setMsg('ok','小島換成「'+ISLN[ISL]+'」了，回地圖看看。再按一次可以換下一種。')}
+  else if(a==='isl'){ISL=(ISL+1)%4;try{localStorage.setItem('zhuyin-isl',String(ISL))}catch(e){}setMsg('ok','小島換成「'+ISLN[ISL]+'」了，回地圖看看。再按一次可以換下一種。')}
   else if(a==='exp'){if(!recNow)exportAll()}
   else if(a==='polall'){if(!recNow)polishAll()}
   else if(a==='auto'){AUTO=!AUTO;try{localStorage.setItem('zhuyin-polish',AUTO?'on':'off')}catch(e){}showParent()}
